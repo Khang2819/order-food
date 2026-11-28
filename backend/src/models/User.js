@@ -1,6 +1,28 @@
 const mongoose = require('mongoose');
 
-const userShame = new mongoose.Schema(
+const addressSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    default: 'Nhà riêng',
+    trim: true,
+  },
+  address: {
+    type: String,
+    required: [true, 'Vui lòng nhập địa chỉ giao hàng'],
+    trim: true,
+  },
+  note: {
+    type: String,
+    default: '',
+    trim: true,
+  },
+  isDefault: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -33,8 +55,9 @@ const userShame = new mongoose.Schema(
       enum: ['user', 'admin'],
       default: 'user',
     },
+    addresses: [addressSchema],
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('User', userShame);
+module.exports = mongoose.model('User', userSchema);

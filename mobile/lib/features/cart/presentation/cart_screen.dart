@@ -1,0 +1,400 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/currency_formatter.dart';
+import '../cubit/cart_cubit.dart';
+import '../cubit/cart_state.dart';
+import 'widgets/cart_delivery_address_card.dart';
+import 'widgets/cart_item_card.dart';
+import 'widgets/cart_order_summary_card.dart';
+import 'widgets/cart_voucher_and_payment_section.dart';
+
+class CartScreen extends StatelessWidget {
+  const CartScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0.5,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryLight,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.restaurant_menu_rounded,
+                    color: AppColors.primaryRust,
+                    size: 19,
+                  ),
+                ),
+              ),
+            ),
+            title: const Text(
+              'Gio Hang',
+              style: TextStyle(
+                color: AppColors.textMain,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            centerTitle: false,
+            actions: [
+              IconButton(
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: AppColors.textMain,
+                  size: 24,
+                ),
+                onPressed: () {},
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryRust,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 1. Banner "Giao siêu tốc 20-25 phút - Bếp đang sẵn sàng"
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFECE5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.bolt_rounded,
+                              size: 16,
+                              color: AppColors.primaryRust,
+                            ),
+                            const SizedBox(width: 4),
+                            const Text(
+                              'Giao siêu tốc 20–25 phút',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primaryRust,
+                              ),
+                            ),
+                            const Spacer(),
+                            const Text(
+                              'Bếp đang sẵn sàng',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSub,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryRust,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 2. Thẻ Địa chỉ nhận hàng
+                      CartDeliveryAddressCard(
+                        address: state.deliveryAddress,
+                        note: state.deliveryNote,
+                        tag: state.addressTag,
+                        onAddressChange: () {},
+                      ),
+                      const SizedBox(height: 14),
+
+                      // 3. Khối "Món đã chọn"
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.border, width: 1.1),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x06000000),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            // Header "Món đã chọn (2) - Thêm món khác"
+                            Row(
+                              children: [
+                                const Text(
+                                  'Món đã chọn',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textMain,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFECE5),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '${state.totalItemCount}',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primaryRust,
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(),
+                                GestureDetector(
+                                  onTap: () => Navigator.pop(context),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.add_circle_outline_rounded,
+                                        size: 15,
+                                        color: AppColors.primaryRust,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Thêm món khác',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primaryRust,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Divider(height: 20, color: AppColors.border),
+
+                            // Danh sách các món trong giỏ
+                            if (state.items.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 20),
+                                child: Text(
+                                  'Giỏ hàng của bạn đang trống',
+                                  style: TextStyle(color: AppColors.textSub),
+                                ),
+                              )
+                            else
+                              ...state.items.map(
+                                (item) => CartItemCard(
+                                  item: item,
+                                  onIncrement: () => context
+                                      .read<CartCubit>()
+                                      .incrementQuantity(item.id),
+                                  onDecrement: () => context
+                                      .read<CartCubit>()
+                                      .decrementQuantity(item.id),
+                                ),
+                              ),
+                            const SizedBox(height: 6),
+
+                            // Checkbox: Lấy dụng cụ ăn (muỗng, nĩa, đũa)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF9FAFB),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.restaurant_rounded,
+                                    size: 16,
+                                    color: AppColors.primaryRust,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Expanded(
+                                    child: Text(
+                                      'Lấy dụng cụ ăn (muỗng, nĩa, đũa)',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: AppColors.textMain,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: Checkbox(
+                                      value: state.needCutlery,
+                                      activeColor: AppColors.primaryRust,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      onChanged: (val) => context
+                                          .read<CartCubit>()
+                                          .toggleCutlery(val),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // 4. Khuyến mãi voucher & Phương thức thanh toán
+                      CartVoucherAndPaymentSection(
+                        voucher: state.appliedVoucher,
+                        paymentMethod: state.paymentMethod,
+                        onVoucherChangeTap: () {},
+                        onPaymentMethodTap: () {},
+                      ),
+                      const SizedBox(height: 14),
+
+                      // 5. Chi tiết thanh toán
+                      CartOrderSummaryCard(state: state),
+                      const SizedBox(height: 14),
+
+                      // 6. Cam kết giao hàng
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(
+                            Icons.verified_user_outlined,
+                            size: 14,
+                            color: AppColors.primaryRust,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Đảm bảo món ăn nóng hổi & bồi hoàn 100% nếu giao chậm',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSub,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 7. Nút ĐẶT ĐƠN HÀNG cố định dưới cùng
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+                ),
+                child: SafeArea(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryRust,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                      ),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Đang xử lý đơn hàng ${CurrencyFormatter.formatVnd(state.grandTotal)}...',
+                            ),
+                            backgroundColor: AppColors.primaryRust,
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.cloud_done_outlined,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'ĐẶT ĐƠN HÀNG',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            CurrencyFormatter.formatVnd(state.grandTotal),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

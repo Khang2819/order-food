@@ -22,7 +22,6 @@ class FoodCubit extends Cubit<FoodState> {
       final categories = results[0] as List<CategoryModel>;
       final foods = results[1] as List<dynamic>;
 
-      // Đưa thêm lựa chọn 'Tất cả' lên đầu danh sách danh mục
       final fullCategories = [
         const CategoryModel(id: 'all', name: 'Tất cả', icon: '🍽'),
         ...categories,
@@ -32,22 +31,28 @@ class FoodCubit extends Cubit<FoodState> {
         categories: fullCategories,
         foods: foods.cast(),
         selectedCategoryId: 'all',
+        isFiltering: false,
       ));
     } catch (e) {
       emit(FoodError('Không thể tải dữ liệu món ăn: $e'));
     }
   }
 
-  // Lọc món theo danh mục được bấm chọn
+  // Lọc món theo danh mục được bấm chọn (Giữ nguyên thanh danh mục và nổi bật ngay nút vừa bấm)
   Future<void> selectCategory(String categoryId) async {
     if (state is FoodLoaded) {
       final currentState = state as FoodLoaded;
-      emit(FoodLoading());
+      if (currentState.selectedCategoryId == categoryId) return;
+      emit(currentState.copyWith(
+        selectedCategoryId: categoryId,
+        isFiltering: true,
+      ));
       try {
         final foods = await _repository.getFoods(category: categoryId);
         emit(currentState.copyWith(
           selectedCategoryId: categoryId,
           foods: foods,
+          isFiltering: false,
         ));
       } catch (e) {
         emit(FoodError('Lỗi khi lọc món ăn: $e'));

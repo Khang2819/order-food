@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile/features/auth/presentation/login_screen.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -21,7 +22,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -75,11 +77,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // Gửi yêu cầu đăng ký qua Cubit
     context.read<AuthCubit>().register(
-          name: name,
-          email: email,
-          phone: phone,
-          password: password,
-        );
+      name: name,
+      email: email,
+      phone: phone,
+      password: password,
+    );
   }
 
   @override
@@ -90,13 +92,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMain, size: 20),
-          onPressed: () => Navigator.pop(context),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.textMain,
+            size: 20,
+          ),
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+            }
+          },
         ),
       ),
       body: SafeArea(
         child: BlocConsumer<AuthCubit, AuthState>(
-          listenWhen: (previous, current) => ModalRoute.of(context)?.isCurrent ?? true,
+          listenWhen:
+              (previous, current) => ModalRoute.of(context)?.isCurrent ?? true,
           listener: (context, state) {
             if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -112,7 +128,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   backgroundColor: Colors.green,
                 ),
               );
-              Navigator.pop(context); // Quay về màn hình login sau khi đăng ký thành công
+              Navigator.pop(
+                context,
+              ); // Quay về màn hình login sau khi đăng ký thành công
             }
           },
           builder: (context, state) {
@@ -120,14 +138,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             return Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 10.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 10.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     // Header (Logo, Badge, Tiêu đề, Phụ đề)
                     const AuthHeader(
                       title: 'Tạo tài khoản mới! 🎉',
-                      subtitle: 'Đăng ký thành viên để nhận voucher ưu đãi cho đơn hàng đầu tiên',
+                      subtitle:
+                          'Đăng ký thành viên để nhận voucher ưu đãi cho đơn hàng đầu tiên',
                     ),
                     const SizedBox(height: 28),
 
@@ -188,7 +210,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       isPassword: true,
                       obscureText: _obscureConfirmPassword,
                       onToggleObscure: () {
-                        setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+                        setState(
+                          () =>
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword,
+                        );
                       },
                     ),
                     const SizedBox(height: 26),

@@ -13,20 +13,15 @@ class FoodOption {
 
   factory FoodOption.fromJson(Map<String, dynamic> json) {
     return FoodOption(
-      id: json['id'] ?? json['_id'] ?? json['name'] ?? '',
-      name: json['name'] ?? '',
-      description: json['description'] ?? '',
+      id: (json['id'] ?? json['_id'] ?? json['name'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
       price: (json['price'] ?? 0).toDouble(),
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'description': description,
-      'price': price,
-    };
+    return {'id': id, 'name': name, 'description': description, 'price': price};
   }
 }
 
@@ -68,29 +63,53 @@ class FoodModel {
   });
 
   factory FoodModel.fromJson(Map<String, dynamic> json) {
+    // Xử lý an toàn cho category (vì backend dùng .populate('category') nên trả về Object Map chứ không phải String)
+    String parsedCategoryId = '';
+    if (json['category'] is Map) {
+      parsedCategoryId = (json['category']['slug'] ?? json['category']['_id'] ?? '').toString();
+    } else if (json['category'] != null) {
+      parsedCategoryId = json['category'].toString();
+    } else if (json['categoryId'] != null) {
+      parsedCategoryId = json['categoryId'].toString();
+    }
+
+    // Xử lý an toàn cho sizes / size
+    final rawSizes = json['sizes'] ?? json['size'];
+    List<FoodOption> parsedSizes = [];
+    if (rawSizes is List) {
+      parsedSizes = rawSizes
+          .whereType<Map<String, dynamic>>()
+          .map((item) => FoodOption.fromJson(item))
+          .toList();
+    }
+
+    // Xử lý an toàn cho toppings / topings
+    final rawToppings = json['toppings'] ?? json['topings'];
+    List<FoodOption> parsedToppings = [];
+    if (rawToppings is List) {
+      parsedToppings = rawToppings
+          .whereType<Map<String, dynamic>>()
+          .map((item) => FoodOption.fromJson(item))
+          .toList();
+    }
+
     return FoodModel(
-      id: json['id'] ?? json['_id'] ?? '',
-      name: json['name'] ?? '',
-      restaurantName: json['restaurantName'] ?? '',
+      id: (json['id'] ?? json['_id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      restaurantName: (json['restaurantName'] ?? 'Quán ngon chuẩn vị').toString(),
       price: (json['price'] ?? 0).toDouble(),
-      imageUrl: json['imageUrl'] ?? json['image'] ?? '',
-      description: json['description'] ?? '',
-      tag: json['tag'] ?? 'Món Bán Chạy Nhất Sài Gòn',
+      imageUrl: (json['imageUrl'] ?? json['image'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
+      tag: (json['tag'] ?? 'Món Bán Chạy Nhất').toString(),
       rating: (json['rating'] ?? 4.9).toDouble(),
-      ratingCount: json['ratingCount'] ?? '1.2k',
-      deliveryTime: json['deliveryTime'] ?? '15–20 phút',
-      calories: json['calories'] ?? '680 kcal',
-      secretTip: json['secretTip'] ?? 'Sườn ướp nước mắm nhĩ Phú Quốc nướng than hoa thơm lừng.',
-      soldCount: json['soldCount'] ?? '1.2k+ đã mua',
-      categoryId: json['categoryId'] ?? json['category'] ?? '',
-      sizes: (json['sizes'] as List<dynamic>?)
-              ?.map((item) => FoodOption.fromJson(item))
-              .toList() ??
-          [],
-      toppings: (json['toppings'] as List<dynamic>?)
-              ?.map((item) => FoodOption.fromJson(item))
-              .toList() ??
-          [],
+      ratingCount: (json['ratingCount'] ?? '1.2k').toString(),
+      deliveryTime: (json['deliveryTime'] ?? '15–20 phút').toString(),
+      calories: (json['calories'] ?? '680 kcal').toString(),
+      secretTip: (json['secretTip'] ?? 'Chế biến tươi mới mỗi ngày, gia vị đậm đà thơm ngon.').toString(),
+      soldCount: (json['soldCount'] ?? '1.2k+ đã mua').toString(),
+      categoryId: parsedCategoryId,
+      sizes: parsedSizes,
+      toppings: parsedToppings,
     );
   }
 
@@ -110,8 +129,8 @@ class FoodModel {
       'secretTip': secretTip,
       'soldCount': soldCount,
       'categoryId': categoryId,
-      'sizes': sizes.map((s) => s.toJson()).toList(),
-      'toppings': toppings.map((t) => t.toJson()).toList(),
+      'sizes': sizes.map((item) => item.toJson()).toList(),
+      'toppings': toppings.map((item) => item.toJson()).toList(),
     };
   }
 }

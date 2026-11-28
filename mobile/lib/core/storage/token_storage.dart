@@ -3,6 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 class TokenStorage {
   static const String _tokenKey = 'auth_token';
   static const String _userNameKey = 'auth_user_name';
+  static const String _hasSeenOnboardingKey = 'has_seen_onboarding';
+
+  // Lưu trạng thái đã xem Onboarding
+  static Future<void> setHasSeenOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hasSeenOnboardingKey, true);
+  }
+
+  // Kiểm tra đã xem Onboarding chưa (mặc định false)
+  static Future<bool> hasSeenOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_hasSeenOnboardingKey) ?? false;
+  }
 
   // Lưu token và tên người dùng vào máy
   static Future<void> saveToken(String token, {String? userName}) async {

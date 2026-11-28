@@ -21,13 +21,15 @@ backend/
 │   │   ├── foodController.js
 │   │   ├── categoryController.js
 │   │   ├── orderController.js
-│   │   └── voucherController.js
+│   │   ├── voucherController.js
+│   │   └── adminController.js   # Quản trị: thống kê doanh thu, duyệt đơn, quản lý món & user
 │   ├── routes/              # Định nghĩa RESTful API endpoints (/api/...)
 │   │   ├── authRoutes.js
 │   │   ├── foodRoutes.js
 │   │   ├── categoryRoutes.js
 │   │   ├── orderRoutes.js
-│   │   └── voucherRoutes.js
+│   │   ├── voucherRoutes.js
+│   │   └── adminRoutes.js       # Các API dành riêng cho Admin (/api/admin/...)
 │   ├── middlewares/         # Xử lý trung gian
 │   │   ├── authMiddleware.js    # Kiểm tra & giải mã JWT Token
 │   │   ├── roleMiddleware.js    # Phân quyền (Admin / Customer)
@@ -88,6 +90,10 @@ mobile/lib/
 │       └── loading_overlay.dart         # Vòng xoay loading đồng bộ
 │
 ├── features/                            # 🍱 CÁC MODULE CHỨC NĂNG NGHIỆP VỤ
+│   │
+│   ├── onboarding/                      # 🌟 Giới thiệu ứng dụng cho người dùng mới
+│   │   └── presentation/
+│   │       └── onboarding_screen.dart
 │   │
 │   ├── main_shell/                      # 🧭 Khung điều hướng chính (Bottom Navigation Bar 4 tab)
 │   │   └── presentation/
@@ -169,19 +175,49 @@ mobile/lib/
 │   │           ├── order_status_stepper.dart
 │   │           └── order_history_card.dart
 │   │
-│   └── profile/                         # 👤 5. Hồ sơ cá nhân & Cài đặt
+│   ├── profile/                         # 👤 5. Hồ sơ cá nhân & Cài đặt
+│   │   ├── data/
+│   │   │   └── profile_repository.dart  # Cập nhật thông tin, sổ địa chỉ, món yêu thích
+│   │   ├── models/
+│   │   │   └── delivery_address_model.dart
+│   │   ├── cubit/
+│   │   │   ├── profile_cubit.dart
+│   │   │   └── profile_state.dart
+│   │   └── presentation/
+│   │       ├── profile_screen.dart          # Tab Tài khoản
+│   │       ├── edit_profile_screen.dart     # Sửa tên, SĐT, ảnh đại diện
+│   │       ├── saved_addresses_screen.dart  # Quản lý sổ địa chỉ nhận hàng
+│   │       ├── favorite_foods_screen.dart   # Danh sách món ăn đã thả tim ❤️
+│   │       └── widgets/
+│   │           ├── profile_header_card.dart
+│   │           ├── profile_address_list_section.dart
+│   │           ├── profile_payment_methods_section.dart
+│   │           └── profile_settings_and_utilities_section.dart
+│   │
+│   └── admin/                           # 🛡️ 6. Quản trị Hệ thống & Cửa hàng (Admin Role)
 │       ├── data/
-│       │   └── profile_repository.dart  # Cập nhật thông tin, sổ địa chỉ, món yêu thích
+│       │   └── admin_repository.dart    # Gọi API thống kê, duyệt đơn, thêm/sửa/xóa món ăn & danh mục
+│       ├── models/
+│       │   └── admin_stats_model.dart   # Thống kê doanh thu, tổng số đơn, món bán chạy
 │       ├── cubit/
-│       │   ├── profile_cubit.dart
-│       │   └── profile_state.dart
+│       │   ├── admin_dashboard_cubit.dart   # Quản lý số liệu thống kê & báo cáo doanh thu
+│       │   ├── admin_dashboard_state.dart
+│       │   ├── admin_orders_cubit.dart      # Quản lý & cập nhật tiến trình đơn hàng của khách
+│       │   ├── admin_orders_state.dart
+│       │   ├── admin_foods_cubit.dart       # Thêm/sửa/xóa món ăn, bật/tắt trạng thái còn món
+│       │   └── admin_foods_state.dart
 │       └── presentation/
-│           ├── profile_screen.dart          # Tab Tài khoản
-│           ├── edit_profile_screen.dart     # Sửa tên, SĐT, ảnh đại diện
-│           ├── saved_addresses_screen.dart  # Quản lý sổ địa chỉ nhận hàng
-│           └── favorite_foods_screen.dart   # Danh sách món ăn đã thả tim ❤️
+│           ├── admin_shell_screen.dart      # Khung điều hướng dành riêng cho Admin
+│           ├── admin_dashboard_screen.dart  # Tổng quan doanh thu, số đơn mới trong ngày
+│           ├── admin_orders_screen.dart     # Duyệt đơn (Chờ nhận -> Chuẩn bị -> Đang giao -> Hoàn tất)
+│           ├── admin_foods_screen.dart      # Quản lý thực đơn & Danh mục món
+│           ├── admin_vouchers_screen.dart   # Quản lý mã giảm giá / Khuyến mãi
+│           └── widgets/
+│               ├── admin_stat_card.dart
+│               ├── admin_order_manage_card.dart
+│               └── admin_food_form_sheet.dart
 │
-└── main.dart                            # 🚀 Khởi tạo App, MultiBlocProvider toàn cục & Điều hướng Auto-Login
+└── main.dart                            # 🚀 Khởi tạo App, MultiBlocProvider toàn cục & Điều hướng Auto-Login (Customer / Admin)
 ```
 
 ---
@@ -217,9 +253,10 @@ mobile/lib/
      }
      ```
    - Nếu là API danh sách có phân trang, bổ sung thêm `total`, `page`, `totalPages`.
-7. **Bảo mật & Biến môi trường**:
+7. **Bảo mật, Phân quyền (RBAC) & Biến môi trường**:
    - Không bao giờ hardcode chuỗi kết nối `MONGO_URI`, `JWT_SECRET` trong code; bắt buộc lấy từ `process.env`.
    - Các API liên quan đến thông tin cá nhân, giỏ hàng, đặt đơn hàng bắt buộc phải gắn `authMiddleware`.
+   - Các API quản trị (`/api/admin/...`, thêm/sửa/xóa món ăn, cập nhật trạng thái đơn hàng của khách, thống kê doanh thu) bắt buộc phải gắn cả `authMiddleware` và `roleMiddleware('admin')`.
 
 ### C. Quy tắc Đặt tên & An toàn Hệ thống
 8. **Quy ước đặt tên file (Naming Conventions)**:

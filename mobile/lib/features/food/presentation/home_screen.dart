@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../auth/presentation/login_screen.dart';
+import '../../cart/cubit/cart_cubit.dart';
+import '../../cart/presentation/cart_screen.dart';
+import '../../main_shell/presentation/main_shell_screen.dart';
 import '../cubit/food_cubit.dart';
 import '../cubit/food_state.dart';
 import 'all_foods_screen.dart';
@@ -11,7 +14,6 @@ import 'widgets/category_selector.dart';
 import 'widgets/food_item_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_search_bar.dart';
-import 'widgets/main_bottom_nav_bar.dart';
 import 'widgets/promo_banner_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -34,8 +36,6 @@ class _HomeScreenView extends StatefulWidget {
 }
 
 class _HomeScreenViewState extends State<_HomeScreenView> {
-  int _currentBottomNavIndex = 0;
-
   String _getSectionTitle(String categoryId) {
     switch (categoryId) {
       case 'rice':
@@ -83,7 +83,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                 // 1. Header (Logo, Địa chỉ, Giỏ hàng)
                 HomeHeader(
                   address: '123 Nguyễn Huệ, Q.1',
-                  cartCount: 3,
+                  cartCount: context.watch<CartCubit>().state.totalItemCount,
                   onNotificationTap: () {},
                   onProfileTap: () {
                     showDialog(
@@ -124,13 +124,24 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                     );
                   },
                   onAddressTap: () {},
-                  onCartTap: () {},
+                  onCartTap: () {
+                    final shell = MainShellScreen.of(context);
+                    if (shell != null) {
+                      shell.switchTab(2); // Chuyển sang Tab Giỏ hàng
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CartScreen()),
+                      );
+                    }
+                  },
                 ),
                 const SizedBox(height: 16),
 
                 // 2. Ô tìm kiếm (bấm vào mở trang AllFoodsScreen)
                 HomeSearchBar(
-                  onChanged: (value) {
+                  readOnly: true,
+                  onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const AllFoodsScreen()),
@@ -264,7 +275,14 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                           const SizedBox(height: 14),
 
                           // Danh sách món ăn
-                          if (state.foods.isEmpty)
+                          if (state.isFiltering)
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 40),
+                                child: CircularProgressIndicator(color: AppColors.primaryRust),
+                              ),
+                            )
+                          else if (state.foods.isEmpty)
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(vertical: 40),
@@ -314,14 +332,6 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
             ),
           ),
         ),
-      ),
-
-      // 5. Thanh điều hướng dưới cùng
-      bottomNavigationBar: MainBottomNavBar(
-        currentIndex: _currentBottomNavIndex,
-        onTap: (index) {
-          setState(() => _currentBottomNavIndex = index);
-        },
       ),
     );
   }

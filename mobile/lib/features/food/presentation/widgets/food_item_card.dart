@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../models/food_model.dart';
 
 class FoodItemCard extends StatelessWidget {
@@ -13,22 +14,6 @@ class FoodItemCard extends StatelessWidget {
     this.onAddToCart,
     this.onTap,
   });
-
-  // Format giá tiền Việt Nam Đồng
-  String _formatCurrency(double amount) {
-    final int value = amount.round();
-    final String str = value.toString();
-    final StringBuffer buffer = StringBuffer();
-    int count = 0;
-    for (int i = str.length - 1; i >= 0; i--) {
-      buffer.write(str[i]);
-      count++;
-      if (count % 3 == 0 && i != 0) {
-        buffer.write('.');
-      }
-    }
-    return buffer.toString().split('').reversed.join('');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +173,7 @@ class FoodItemCard extends StatelessWidget {
                       children: [
                         Text.rich(
                           TextSpan(
-                            text: '${_formatCurrency(food.price)} ',
+                            text: '${CurrencyFormatter.format(food.price)} ',
                             style: const TextStyle(
                               fontSize: 16.5,
                               fontWeight: FontWeight.w900,

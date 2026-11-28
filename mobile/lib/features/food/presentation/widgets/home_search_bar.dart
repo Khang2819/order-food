@@ -4,23 +4,42 @@ import '../../../../core/constants/app_colors.dart';
 class HomeSearchBar extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onFilterTap;
+  final VoidCallback? onClearTap;
+  final VoidCallback? onTap;
+  final bool readOnly;
+  final bool autofocus;
 
   const HomeSearchBar({
     super.key,
     this.controller,
     this.onChanged,
+    this.onSubmitted,
     this.onFilterTap,
+    this.onClearTap,
+    this.onTap,
+    this.readOnly = false,
+    this.autofocus = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasText = controller != null && controller!.text.trim().isNotEmpty;
+
     return Container(
       height: 48,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border, width: 1.2),
+        border: Border.all(color: AppColors.border, width: 1.3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -34,13 +53,23 @@ class HomeSearchBar extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              readOnly: readOnly,
+              autofocus: autofocus,
+              onTap: onTap,
               onChanged: onChanged,
-              style: const TextStyle(fontSize: 14, color: AppColors.textMain),
+              onSubmitted: onSubmitted,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textMain,
+              ),
               decoration: const InputDecoration(
                 hintText: 'Tìm món ngon, quán quen...',
                 hintStyle: TextStyle(
-                  color: AppColors.textHint,
+                  color: AppColors.textSub,
                   fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
                 ),
                 border: InputBorder.none,
                 isDense: true,
@@ -48,14 +77,24 @@ class HomeSearchBar extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            onPressed: onFilterTap,
-            icon: const Icon(
-              Icons.tune_rounded,
-              color: AppColors.textMain,
-              size: 20,
+          if (hasText && onClearTap != null)
+            IconButton(
+              onPressed: onClearTap,
+              icon: const Icon(
+                Icons.cancel_rounded,
+                color: AppColors.textSub,
+                size: 18,
+              ),
             ),
-          ),
+          if (onFilterTap != null)
+            IconButton(
+              onPressed: onFilterTap,
+              icon: const Icon(
+                Icons.tune_rounded,
+                color: AppColors.textMain,
+                size: 20,
+              ),
+            ),
         ],
       ),
     );

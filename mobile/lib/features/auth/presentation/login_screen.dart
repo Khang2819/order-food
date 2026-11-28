@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../food/presentation/home_screen.dart';
+import '../../main_shell/presentation/main_shell_screen.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import 'register_screen.dart';
@@ -54,7 +54,8 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: BlocConsumer<AuthCubit, AuthState>(
-          listenWhen: (previous, current) => ModalRoute.of(context)?.isCurrent ?? true,
+          listenWhen:
+              (previous, current) => ModalRoute.of(context)?.isCurrent ?? true,
           listener: (context, state) {
             if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -66,13 +67,17 @@ class _LoginScreenState extends State<LoginScreen> {
             } else if (state is AuthLoginSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Xin chào, ${state.user.name}! Đăng nhập thành công.'),
+                  content: Text(
+                    'Xin chào, ${state.user.name}! Đăng nhập thành công.',
+                  ),
                   backgroundColor: Colors.green,
                 ),
               );
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => const HomeScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const MainShellScreen(),
+                ),
               );
             }
           },
@@ -81,14 +86,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
             return Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 20.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     // Header (Logo, Badge, Tiêu đề, Phụ đề)
                     const AuthHeader(
                       title: 'Chào mừng bạn trở lại! 👋',
-                      subtitle: 'Đăng nhập để khám phá ẩm thực và nhận ưu đãi hôm nay',
+                      subtitle:
+                          'Đăng nhập để khám phá ẩm thực và nhận ưu đãi hôm nay',
                     ),
                     const SizedBox(height: 32),
 
@@ -148,7 +157,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       onActionTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const RegisterScreen()),
+                          MaterialPageRoute(
+                            builder: (context) => const RegisterScreen(),
+                          ),
                         );
                       },
                     ),
