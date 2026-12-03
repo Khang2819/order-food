@@ -87,14 +87,17 @@ class ProfileRepository {
     if (name != null) formMap['name'] = name;
     if (phone != null) formMap['phone'] = phone;
     if (avatarPath != null && avatarPath.isNotEmpty) {
-      formMap['avatar'] = await MultipartFile.fromFile(avatarPath);
+      final fileName = avatarPath.split(RegExp(r'[/\\]')).last;
+      formMap['avatar'] = await MultipartFile.fromFile(
+        avatarPath,
+        filename: fileName,
+      );
     }
 
     final formData = FormData.fromMap(formMap);
     final response = await _apiClient.dio.put(
       '/auth/profile',
       data: formData,
-      options: Options(contentType: 'multipart/form-data'),
     );
 
     if (response.statusCode == 200 && response.data['data'] != null) {
@@ -142,5 +145,30 @@ class ProfileRepository {
     return raw
         .map((e) => DeliveryAddressModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  // Đổi mật khẩu (PUT /api/auth/change-password)
+  // Trả về null nếu thành công, hoặc chuỗi thông báo lỗi nếu thất bại
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _apiClient.dio.put(
+        '/auth/change-password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+      );
+      if (response.statusCode == 200) {
+        return null;
+      }
+      return response.data['message'] ?? 'Không thể đổi mật khẩu';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Mật khẩu hiện tại không đúng';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
   }
 }

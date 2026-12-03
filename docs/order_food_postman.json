@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "Order Food - Test Giỏ Hàng & Đặt Đơn",
+    "description": "Bộ API test luồng Giỏ hàng -> Áp Voucher -> Đặt đơn hàng -> Xem & Hủy đơn",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "foodId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Đăng nhập (Tự lưu Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.token) {",
+              "    pm.collectionVariables.set('token', res.token);",
+              "    console.log('Đã tự động lưu Token!');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"email_cua_ban@gmail.com\",\n  \"password\": \"mat_khau_cua_ban\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "2. Lấy danh sách Món ăn (Tự lưu foodId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.collectionVariables.set('foodId', res.data[0]._id);",
+              "    console.log('Đã lưu foodId:', res.data[0]._id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/foods",
+          "host": ["{{baseUrl}}"],
+          "path": ["foods"]
+        }
+      }
+    },
+    {
+      "name": "3. Xem danh sách Voucher đang hoạt động",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vouchers",
+          "host": ["{{baseUrl}}"],
+          "path": ["vouchers"]
+        }
+      }
+    },
+    {
+      "name": "4. Áp dụng mã Voucher trong Giỏ hàng",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"BEPVIET20\",\n  \"orderAmount\": 100000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vouchers/apply",
+          "host": ["{{baseUrl}}"],
+          "path": ["vouchers", "apply"]
+        }
+      }
+    },
+    {
+      "name": "5. Đặt đơn hàng từ Giỏ hàng (Tự lưu orderId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.data && res.data._id) {",
+              "    pm.collectionVariables.set('orderId', res.data._id);",
+              "    console.log('Đã lưu orderId:', res.data._id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"food\": \"{{foodId}}\",\n      \"name\": \"Cơm Tấm Sườn Bì Chả Đặc Biệt\",\n      \"image\": \"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400\",\n      \"price\": 55000,\n      \"quantity\": 1,\n      \"size\": {\n        \"name\": \"Phần Lớn\",\n        \"price\": 15000\n      },\n      \"toppings\": [\n        {\n          \"name\": \"Trứng ốp la lòng đào\",\n          \"price\": 10000\n        }\n      ]\n    }\n  ],\n  \"deliveryAddress\": {\n    \"address\": \"123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP.HCM\",\n    \"tag\": \"Công ty\",\n    \"note\": \"Gặp lễ tân tòa nhà A\"\n  },\n  \"needCutlery\": true,\n  \"subtotal\": 80000,\n  \"shippingFee\": 16000,\n  \"serviceFee\": 3000,\n  \"discountAmount\": 0,\n  \"voucherCode\": \"\",\n  \"totalAmount\": 99000,\n  \"paymentMethod\": \"momo\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders"]
+        }
+      }
+    },
+    {
+      "name": "6. Xem danh sách đơn hàng của tôi",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/orders/my-orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "my-orders"]
+        }
+      }
+    },
+    {
+      "name": "7. Hủy đơn hàng vừa đặt",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Đổi ý muốn đặt thêm món khác\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "{{orderId}}", "cancel"]
+        }
+      }
+    }
+  ]
+}

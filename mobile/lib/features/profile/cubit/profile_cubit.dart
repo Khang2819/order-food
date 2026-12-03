@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/profile_repository.dart';
 import 'profile_state.dart';
@@ -53,10 +55,19 @@ class ProfileCubit extends Cubit<ProfileState> {
         );
         return true;
       }
-      emit(state.copyWith(isUpdating: false));
+      emit(state.copyWith(isUpdating: false, errorMessage: 'Không nhận được dữ liệu phản hồi'));
       return false;
-    } catch (_) {
-      emit(state.copyWith(isUpdating: false));
+    } on DioException catch (e) {
+      final serverMsg = e.response?.data is Map
+          ? (e.response?.data['message']?.toString())
+          : null;
+      final msg = serverMsg ?? 'Lỗi mạng (${e.response?.statusCode ?? e.type.name})';
+      debugPrint('❌ updateProfile DioException: $msg | ${e.response?.data}');
+      emit(state.copyWith(isUpdating: false, errorMessage: msg));
+      return false;
+    } catch (e) {
+      debugPrint('❌ updateProfile Error: $e');
+      emit(state.copyWith(isUpdating: false, errorMessage: e.toString()));
       return false;
     }
   }
@@ -93,5 +104,18 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(state.copyWith(isUpdating: false));
       return false;
     }
+  }
+
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    emit(state.copyWith(isUpdating: true));
+    final errorMsg = await _profileRepository.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    emit(state.copyWith(isUpdating: false));
+    return errorMsg;
   }
 }

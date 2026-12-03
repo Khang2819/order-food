@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../main_shell/presentation/main_shell_screen.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import 'widgets/cart_delivery_address_card.dart';
+import 'widgets/cart_dialogs.dart';
 import 'widgets/cart_item_card.dart';
 import 'widgets/cart_order_summary_card.dart';
 import 'widgets/cart_voucher_and_payment_section.dart';
@@ -41,7 +43,7 @@ class CartScreen extends StatelessWidget {
               ),
             ),
             title: const Text(
-              'Gio Hang',
+              'Giỏ Hàng',
               style: TextStyle(
                 color: AppColors.textMain,
                 fontSize: 18,
@@ -134,7 +136,8 @@ class CartScreen extends StatelessWidget {
                         address: state.deliveryAddress,
                         note: state.deliveryNote,
                         tag: state.addressTag,
-                        onAddressChange: () {},
+                        onAddressChange: () =>
+                            CartDialogs.showAddressPickerSheet(context),
                       ),
                       const SizedBox(height: 14),
 
@@ -187,7 +190,14 @@ class CartScreen extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 GestureDetector(
-                                  onTap: () => Navigator.pop(context),
+                                  onTap: () {
+                                    final shell = MainShellScreen.of(context);
+                                    if (shell != null) {
+                                      shell.switchTab(0);
+                                    } else {
+                                      Navigator.maybePop(context);
+                                    }
+                                  },
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -289,8 +299,13 @@ class CartScreen extends StatelessWidget {
                       CartVoucherAndPaymentSection(
                         voucher: state.appliedVoucher,
                         paymentMethod: state.paymentMethod,
-                        onVoucherChangeTap: () {},
-                        onPaymentMethodTap: () {},
+                        onVoucherChangeTap: () =>
+                            CartDialogs.showVoucherInputSheet(context),
+                        onPaymentMethodTap: () =>
+                            CartDialogs.showPaymentMethodSheet(
+                          context,
+                          state.paymentMethod,
+                        ),
                       ),
                       const SizedBox(height: 14),
 
@@ -342,16 +357,36 @@ class CartScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(26),
                         ),
                       ),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Đang xử lý đơn hàng ${CurrencyFormatter.formatVnd(state.grandTotal)}...',
-                            ),
-                            backgroundColor: AppColors.primaryRust,
-                          ),
-                        );
-                      },
+                      onPressed: (state.items.isEmpty || state.isPlacingOrder)
+                          ? null
+                          : () async {
+                              final ok =
+                                  await context.read<CartCubit>().placeOrder(
+                                        address: state.deliveryAddress,
+                                        addressTag: state.addressTag,
+                                        addressNote: state.deliveryNote,
+                                        paymentMethod: state.paymentMethod,
+                                      );
+                              if (!context.mounted) return;
+                              if (ok) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Đặt đơn hàng thành công!'),
+                                    backgroundColor: Color(0xFF16A34A),
+                                  ),
+                                );
+                                MainShellScreen.of(context)?.switchTab(1);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Đặt đơn thất bại, vui lòng đăng nhập hoặc thử lại',
+                                    ),
+                                    backgroundColor: Colors.redAccent,
+                                  ),
+                                );
+                              }
+                            },
                       child: Row(
                         children: [
                           const SizedBox(width: 8),

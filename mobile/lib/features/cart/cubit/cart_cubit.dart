@@ -145,6 +145,26 @@ class CartCubit extends Cubit<CartState> {
     emit(state.copyWith(clearVoucher: true));
   }
 
+  // Cập nhật địa chỉ giao hàng
+  void updateDeliveryAddress({
+    required String address,
+    required String tag,
+    String note = '',
+  }) {
+    emit(
+      state.copyWith(
+        deliveryAddress: address,
+        addressTag: tag,
+        deliveryNote: note,
+      ),
+    );
+  }
+
+  // Cập nhật phương thức thanh toán
+  void updatePaymentMethod(String method) {
+    emit(state.copyWith(paymentMethod: method));
+  }
+
   // Kiểm tra & áp dụng voucher thật qua POST /api/vouchers/apply
   Future<String?> applyVoucherCode(String code) async {
     try {
@@ -184,6 +204,23 @@ class CartCubit extends Cubit<CartState> {
     String paymentMethod = 'momo',
   }) async {
     if (state.items.isEmpty) return false;
+    emit(state.copyWith(isPlacingOrder: true));
+
+    final String apiPaymentMethod;
+    switch (paymentMethod) {
+      case 'Tiền mặt (COD)':
+        apiPaymentMethod = 'cash';
+        break;
+      case 'ZaloPay':
+        apiPaymentMethod = 'zalopay';
+        break;
+      case 'VietQR / Thẻ quốc tế':
+        apiPaymentMethod = 'banking';
+        break;
+      default:
+        apiPaymentMethod = 'momo';
+    }
+
     final payload = {
       'items': state.items.map((item) => {
             'food': item.food.id,
@@ -211,12 +248,14 @@ class CartCubit extends Cubit<CartState> {
       'discountAmount': state.discountAmount,
       'voucherCode': state.appliedVoucher?.code ?? '',
       'totalAmount': state.grandTotal,
-      'paymentMethod': paymentMethod,
+      'paymentMethod': apiPaymentMethod,
     };
 
     final success = await _orderRepository.createOrder(payload);
     if (success) {
       emit(const CartState()); // Xóa sạch giỏ hàng sau khi đặt thành công
+    } else {
+      emit(state.copyWith(isPlacingOrder: false));
     }
     return success;
   }

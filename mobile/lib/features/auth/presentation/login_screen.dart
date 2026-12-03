@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../admin/presentation/admin_shell_screen.dart';
 import '../../main_shell/presentation/main_shell_screen.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import 'register_screen.dart';
@@ -65,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               );
             } else if (state is AuthLoginSuccess) {
+              context.read<ProfileCubit>().loadProfile();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
@@ -73,10 +76,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   backgroundColor: Colors.green,
                 ),
               );
+              final isAdmin = state.user.role.toLowerCase() == 'admin';
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const MainShellScreen(),
+                  builder:
+                      (context) =>
+                          isAdmin
+                              ? const AdminShellScreen()
+                              : const MainShellScreen(),
                 ),
               );
             }

@@ -3,7 +3,8 @@ import '../storage/token_storage.dart';
 
 class ApiClient {
   // Link Server Backend chạy online trên Render
-  static const String baseUrl = 'https://order-food-backend-6ln7.onrender.com/api';
+  static const String baseUrl =
+      'https://order-food-backend-6ln7.onrender.com/api';
 
   late final Dio dio;
 
@@ -11,16 +12,14 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        connectTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
         headers: {
-          'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
       ),
     );
 
-    // Tự động gắn Token vào Header cho mọi Request
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {

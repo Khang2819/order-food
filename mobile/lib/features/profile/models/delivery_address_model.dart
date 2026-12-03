@@ -1,10 +1,9 @@
 class DeliveryAddressModel {
   final String id;
-  final String title; // "Nhà riêng", "Công ty"
-  final String address; // "123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP.HCM"
-  final String note; // "Lầu 4, bấm chuông", "Gặp lễ tân tòa nhà A"
-  final bool isDefault; // true nếu là địa chỉ mặc định
-
+  final String title;
+  final String address;
+  final String note;
+  final bool isDefault;
   const DeliveryAddressModel({
     required this.id,
     required this.title,

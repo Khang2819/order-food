@@ -87,7 +87,6 @@ exports.login = async (req, res) => {
   }
 };
 
-// Lấy thông tin cá nhân & sổ địa chỉ (GET /api/auth/me)
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
@@ -293,7 +292,6 @@ exports.updateAddress = async (req, res) => {
   }
 };
 
-// Xóa địa chỉ (DELETE /api/auth/addresses/:addressId)
 exports.deleteAddress = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
@@ -315,7 +313,6 @@ exports.deleteAddress = async (req, res) => {
     const wasDefault = targetAddr.isDefault;
     user.addresses.pull(req.params.addressId);
 
-    // Nếu xóa mất địa chỉ mặc định và vẫn còn địa chỉ khác -> tự chọn địa chỉ đầu tiên làm mặc định
     if (wasDefault && user.addresses.length > 0) {
       user.addresses[0].isDefault = true;
     }

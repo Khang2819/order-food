@@ -11,6 +11,7 @@ class CartState {
   final String paymentMethod; // Ví MoMo, Tiền mặt,...
   final double shippingFee;
   final double serviceFee;
+  final bool isPlacingOrder;
 
   const CartState({
     this.items = const [],
@@ -22,6 +23,7 @@ class CartState {
     this.paymentMethod = 'Ví MoMo',
     this.shippingFee = 16000,
     this.serviceFee = 3000,
+    this.isPlacingOrder = false,
   });
 
   // Tổng số lượng món
@@ -50,6 +52,7 @@ class CartState {
     String? paymentMethod,
     double? shippingFee,
     double? serviceFee,
+    bool? isPlacingOrder,
   }) {
     return CartState(
       items: items ?? this.items,
@@ -61,6 +64,7 @@ class CartState {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       shippingFee: shippingFee ?? this.shippingFee,
       serviceFee: serviceFee ?? this.serviceFee,
+      isPlacingOrder: isPlacingOrder ?? this.isPlacingOrder,
     );
   }
 }

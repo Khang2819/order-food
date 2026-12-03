@@ -8,6 +8,7 @@ class ProfileState {
   final List<DeliveryAddressModel> addresses;
   final bool isLoading;
   final bool isUpdating;
+  final String? errorMessage;
 
   const ProfileState({
     this.name = 'Nguyễn Văn Khang',
@@ -17,6 +18,7 @@ class ProfileState {
     this.addresses = const [],
     this.isLoading = false,
     this.isUpdating = false,
+    this.errorMessage,
   });
 
   ProfileState copyWith({
@@ -27,6 +29,7 @@ class ProfileState {
     List<DeliveryAddressModel>? addresses,
     bool? isLoading,
     bool? isUpdating,
+    String? errorMessage,
   }) {
     return ProfileState(
       name: name ?? this.name,
@@ -36,6 +39,7 @@ class ProfileState {
       addresses: addresses ?? this.addresses,
       isLoading: isLoading ?? this.isLoading,
       isUpdating: isUpdating ?? this.isUpdating,
+      errorMessage: errorMessage,
     );
   }
 }

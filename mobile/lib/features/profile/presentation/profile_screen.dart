@@ -12,6 +12,7 @@ import 'widgets/profile_dialogs.dart';
 import 'widgets/profile_header_card.dart';
 import 'widgets/profile_payment_methods_section.dart';
 import 'widgets/profile_settings_and_utilities_section.dart';
+import 'change_password_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -35,16 +36,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       if (pickedFile == null || !context.mounted) return;
 
-      final ok = await context
-          .read<ProfileCubit>()
-          .updateProfile(avatarPath: pickedFile.path);
+      final cubit = context.read<ProfileCubit>();
+      final ok = await cubit.updateProfile(
+        avatarPath: pickedFile.path,
+      );
       if (context.mounted) {
+        final err = cubit.state.errorMessage;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               ok
                   ? 'Cập nhật ảnh đại diện thành công!'
-                  : 'Tải ảnh thất bại, vui lòng thử lại',
+                  : (err ?? 'Tải ảnh thất bại, vui lòng thử lại'),
             ),
             backgroundColor: ok ? const Color(0xFF16A34A) : Colors.redAccent,
           ),
@@ -60,45 +63,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text(
-          'Đăng xuất tài khoản',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        content: const Text(
-          'Bạn có chắc chắn muốn đăng xuất khỏi ứng dụng không?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(color: AppColors.textSub),
+      builder:
+          (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
             ),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await TokenStorage.removeToken();
-              if (context.mounted) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            child: const Text(
-              'Đăng xuất',
-              style: TextStyle(
-                color: Colors.redAccent,
-                fontWeight: FontWeight.bold,
+            title: const Text(
+              'Đăng xuất tài khoản',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            content: const Text(
+              'Bạn có chắc chắn muốn đăng xuất khỏi ứng dụng không?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  'Hủy',
+                  style: TextStyle(color: AppColors.textSub),
+                ),
               ),
-            ),
+              TextButton(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await TokenStorage.removeToken();
+                  if (context.mounted) {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (route) => false,
+                    );
+                  }
+                },
+                child: const Text(
+                  'Đăng xuất',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -188,19 +194,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     email: state.email,
                     avatarUrl: state.avatar,
                     onAvatarTap: () => _pickAndUploadAvatar(context),
-                    onEditTap: () => ProfileDialogs.showEditProfileSheet(
-                      context,
-                      currentName: state.name,
-                      currentPhone: state.phone,
-                    ),
+                    onEditTap:
+                        () => ProfileDialogs.showEditProfileSheet(
+                          context,
+                          currentName: state.name,
+                          currentPhone: state.phone,
+                        ),
                   ),
                   const SizedBox(height: 18),
 
                   // 2. Sổ địa chỉ giao hàng
                   ProfileAddressListSection(
                     addresses: state.addresses,
-                    onAddNewTap: () =>
-                        ProfileDialogs.showAddAddressSheet(context),
+                    onAddNewTap:
+                        () => ProfileDialogs.showAddAddressSheet(context),
                     onEditAddress: (addr) {},
                   ),
                   const SizedBox(height: 18),
@@ -215,7 +222,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // 4. Cài đặt & Tiện ích
                   ProfileSettingsAndUtilitiesSection(
-                    onSecurityTap: () {},
+                    onSecurityTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ChangePasswordScreen(),
+                        ),
+                      );
+                    },
                     onNotificationTap: () {},
                     onSupportTap: () {},
                   ),
@@ -270,10 +284,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 4),
                   const Text(
                     'v3.2.0 • Build 2026',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textHint,
-                    ),
+                    style: TextStyle(fontSize: 11, color: AppColors.textHint),
                   ),
                   const SizedBox(height: 20),
                 ],
