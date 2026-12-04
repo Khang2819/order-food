@@ -17,12 +17,12 @@ class CartState {
     this.items = const [],
     this.appliedVoucher,
     this.needCutlery = true,
-    this.deliveryAddress = '123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
-    this.deliveryNote = 'Gặp lễ tân tòa nhà A (gọi trước 5 phút)',
-    this.addressTag = 'Công ty',
+    this.deliveryAddress = '',
+    this.deliveryNote = '',
+    this.addressTag = '',
     this.paymentMethod = 'Ví MoMo',
     this.shippingFee = 16000,
-    this.serviceFee = 3000,
+    this.serviceFee = 0,
     this.isPlacingOrder = false,
   });
 

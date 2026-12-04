@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/storage/token_storage.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
+import '../../auth/cubit/auth_cubit.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
@@ -86,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               TextButton(
                 onPressed: () async {
                   Navigator.pop(ctx);
-                  await TokenStorage.removeToken();
+                  await context.read<AuthCubit>().logout();
                   if (context.mounted) {
                     Navigator.pushAndRemoveUntil(
                       context,
@@ -117,21 +118,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         leadingWidth: 54,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16, top: 10, bottom: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.primaryRust,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.restaurant_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 16, top: 10, bottom: 10),
+          child: AppBrandLogo(),
         ),
         title: const Text(
           'Tài Khoản',

@@ -92,13 +92,11 @@ class OrderRepository {
       final response = await _apiClient.dio.get('/orders/my-orders');
       if (response.statusCode == 200 && response.data['data'] != null) {
         final List list = response.data['data'];
-        if (list.isNotEmpty) {
-          return list.map((e) => OrderModel.fromJson(e)).toList();
-        }
+        return list.map((e) => OrderModel.fromJson(e)).toList();
       }
       return mockOrders;
     } catch (_) {
-      // Fallback về dữ liệu mẫu nếu mất mạng hoặc chưa có đơn nào trên backend
+      // Fallback về dữ liệu mẫu nếu mất mạng
       return mockOrders;
     }
   }
@@ -107,6 +105,27 @@ class OrderRepository {
     try {
       final response = await _apiClient.dio.post('/orders', data: orderData);
       return response.statusCode == 201;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> cancelOrder(String orderId, {String reason = ''}) async {
+    try {
+      final response = await _apiClient.dio.put(
+        '/orders/$orderId/cancel',
+        data: {'reason': reason.isNotEmpty ? reason : 'Người dùng hủy đơn'},
+      );
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> hideOrder(String orderId) async {
+    try {
+      final response = await _apiClient.dio.put('/orders/$orderId/hide');
+      return response.statusCode == 200;
     } catch (_) {
       return false;
     }

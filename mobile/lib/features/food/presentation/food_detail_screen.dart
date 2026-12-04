@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../cart/cubit/cart_cubit.dart';
 import '../models/food_model.dart';
 import 'widgets/food_option_selector.dart';
 
@@ -207,6 +209,24 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
             },
             onIncrement: () => setState(() => _quantity++),
             onAddToCart: () {
+              final selectedSize = _food.sizes.isNotEmpty
+                  ? _food.sizes.firstWhere(
+                      (s) => s.id == _selectedSizeId,
+                      orElse: () => _food.sizes.first,
+                    )
+                  : null;
+              final selectedToppings = _food.toppings
+                  .where((t) => _selectedToppingIds.contains(t.id))
+                  .toList();
+
+              context.read<CartCubit>().addItem(
+                    food: _food,
+                    size: selectedSize,
+                    toppings: selectedToppings,
+                    quantity: _quantity,
+                    note: _noteController.text.trim(),
+                  );
+
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(

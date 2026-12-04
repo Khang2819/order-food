@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
 
 class HomeHeader extends StatelessWidget {
   final String address;
@@ -29,21 +30,7 @@ class HomeHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.restaurant_rounded,
-                      size: 20,
-                      color: AppColors.primaryRust,
-                    ),
-                  ),
-                ),
+                const AppBrandLogo(size: 38, borderRadius: 11),
                 const SizedBox(width: 10),
                 const Text(
                   'KhamPha',

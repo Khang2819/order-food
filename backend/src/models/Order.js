@@ -81,7 +81,7 @@ const orderSchema = new mongoose.Schema(
     },
     serviceFee: {
       type: Number,
-      default: 3000,
+      default: 0,
     },
     discountAmount: {
       type: Number,
@@ -118,6 +118,10 @@ const orderSchema = new mongoose.Schema(
     cancelReason: {
       type: String,
       default: '',
+    },
+    isHiddenByUser: {
+      type: Boolean,
+      default: false,
     },
   },
   {

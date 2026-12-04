@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
 import '../cubit/order_list_cubit.dart';
 import '../cubit/order_list_state.dart';
+import 'order_tracking_screen.dart';
 import 'widgets/order_card_item.dart';
-import 'widgets/order_footer_info.dart';
 import 'widgets/order_header_and_search.dart';
-import 'widgets/order_quick_reorder_banner.dart';
 import 'widgets/order_tab_selector.dart';
 
 class OrderHistoryScreen extends StatelessWidget {
@@ -33,21 +33,9 @@ class _OrderHistoryView extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         leadingWidth: 54,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16, top: 10, bottom: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.primaryRust,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.restaurant_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 16, top: 10, bottom: 10),
+          child: AppBrandLogo(),
         ),
         title: const Text(
           'Đơn Hàng',
@@ -140,22 +128,9 @@ class _OrderHistoryView extends StatelessWidget {
                       onTabSelected: (index) =>
                           context.read<OrderListCubit>().switchTab(index),
                     ),
-                    const SizedBox(height: 14),
-
-                    // 3. Banner Đặt lại món ăn gần nhất chỉ với 1 chạm
-                    OrderQuickReorderBanner(
-                      onReorderTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Đang thêm lại món ăn vào giỏ hàng...'),
-                            backgroundColor: AppColors.primaryRust,
-                          ),
-                        );
-                      },
-                    ),
                     const SizedBox(height: 18),
 
-                    // 4. Tiêu đề "Đơn gần đây - Tháng 11, 2026"
+                    // 3. Tiêu đề "Đơn gần đây - Tháng 11, 2026"
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: const [
@@ -207,25 +182,88 @@ class _OrderHistoryView extends StatelessWidget {
                       ...orders.map(
                         (order) => OrderCardItem(
                           order: order,
-                          onDetailTap: () {},
+                          onDetailTap: () async {
+                            final changed = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderTrackingScreen(order: order),
+                              ),
+                            );
+                            if (changed == true && context.mounted) {
+                              context.read<OrderListCubit>().fetchOrders();
+                            }
+                          },
                           onReorderTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Đã thêm món từ ${order.restaurantName} vào giỏ hàng!'),
+                                content: Text(
+                                  'Đã thêm món từ ${order.restaurantName} vào giỏ hàng!',
+                                ),
                                 backgroundColor: AppColors.primaryRust,
                               ),
                             );
                           },
                           onReviewTap: () {},
                           onFindSimilarTap: () {},
+                          onHideTap: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                title: const Text(
+                                  'Xóa khỏi lịch sử',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                content: const Text(
+                                  'Đơn hàng này sẽ bị ẩn khỏi danh sách lịch sử của bạn.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: const Text(
+                                      'Hủy',
+                                      style: TextStyle(color: AppColors.textSub),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: const Text(
+                                      'Xóa',
+                                      style: TextStyle(
+                                        color: Color(0xFFDC2626),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true && context.mounted) {
+                              final ok = await context
+                                  .read<OrderListCubit>()
+                                  .hideOrder(order.id);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      ok
+                                          ? 'Đã xóa đơn khỏi lịch sử!'
+                                          : 'Không thể xóa đơn này',
+                                    ),
+                                    backgroundColor: ok
+                                        ? AppColors.primaryRust
+                                        : Colors.redAccent,
+                                  ),
+                                );
+                              }
+                            }
+                          },
                         ),
                       ),
                     ],
-
-                    // 6. Footer thông báo xem hết đơn
-                    OrderFooterInfo(
-                      count: state.historyCount > 0 ? state.historyCount : 12,
-                    ),
                   ],
                 ),
               ),

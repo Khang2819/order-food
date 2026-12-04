@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
 import '../cubit/profile_cubit.dart';
 import 'widgets/password_strength_card.dart';
 
@@ -114,19 +115,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryRust,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.ramen_dining_rounded,
-                        color: Colors.white,
-                        size: 26,
-                      ),
-                    ),
+                    const AppBrandLogo(size: 48, borderRadius: 14),
                     Positioned(
                       bottom: -3,
                       right: -4,

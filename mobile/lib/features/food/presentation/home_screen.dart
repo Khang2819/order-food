@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/storage/token_storage.dart';
+import '../../auth/cubit/auth_cubit.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../cart/cubit/cart_cubit.dart';
 import '../../cart/presentation/cart_screen.dart';
@@ -105,7 +105,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                           TextButton(
                             onPressed: () async {
                               Navigator.pop(ctx);
-                              await TokenStorage.removeToken();
+                              await context.read<AuthCubit>().logout();
                               if (context.mounted) {
                                 Navigator.pushAndRemoveUntil(
                                   context,
@@ -301,15 +301,6 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                             ...state.foods.map(
                               (food) => FoodItemCard(
                                 food: food,
-                                onAddToCart: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Đã thêm "${food.name.replaceAll('\n', ' ')}" vào giỏ hàng!'),
-                                      duration: const Duration(seconds: 1),
-                                      backgroundColor: AppColors.primaryRust,
-                                    ),
-                                  );
-                                },
                                 onTap: () {
                                   Navigator.push(
                                     context,

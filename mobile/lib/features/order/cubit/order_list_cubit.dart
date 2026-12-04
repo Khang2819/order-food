@@ -32,4 +32,16 @@ class OrderListCubit extends Cubit<OrderListState> {
       emit(currentState.copyWith(searchQuery: query));
     }
   }
+
+  Future<bool> hideOrder(String orderId) async {
+    if (state is! OrderListLoaded) return false;
+    final currentState = state as OrderListLoaded;
+    final ok = await _orderRepository.hideOrder(orderId);
+    if (ok) {
+      final updated =
+          currentState.allOrders.where((o) => o.id != orderId).toList();
+      emit(currentState.copyWith(allOrders: updated));
+    }
+    return ok;
+  }
 }

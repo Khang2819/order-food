@@ -55,6 +55,8 @@ class OrderItemModel {
 
 class OrderModel {
   final String id;
+  final String customerName;
+  final String customerPhone;
   final String restaurantName;
   final String restaurantLocation;
   final bool isRestaurantVerified;
@@ -73,6 +75,8 @@ class OrderModel {
 
   const OrderModel({
     required this.id,
+    this.customerName = 'Khách hàng Bếp Việt',
+    this.customerPhone = '0901 234 567',
     this.restaurantName = 'Quán Cơm Tấm Sài Gòn',
     this.restaurantLocation = 'Quận 1',
     this.isRestaurantVerified = true,
@@ -142,8 +146,17 @@ class OrderModel {
       firstItemImage = parsedItems.first.image;
     }
 
+    String parsedCustomerName = 'Khách hàng Bếp Việt';
+    String parsedCustomerPhone = '';
+    if (json['user'] is Map) {
+      parsedCustomerName = (json['user']['name'] ?? parsedCustomerName).toString();
+      parsedCustomerPhone = (json['user']['phone'] ?? '').toString();
+    }
+
     return OrderModel(
       id: json['_id'] ?? json['id'] ?? '',
+      customerName: parsedCustomerName,
+      customerPhone: parsedCustomerPhone,
       restaurantName: json['restaurantName'] ?? (parsedItems.isNotEmpty ? parsedItems.first.name : 'Bếp Việt'),
       restaurantLocation: json['restaurantLocation'] ?? 'Quận 1',
       isRestaurantVerified: json['isRestaurantVerified'] ?? true,

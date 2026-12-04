@@ -40,8 +40,8 @@ exports.createOrder = async (req, res) => {
       deliveryAddress,
       needCutlery: needCutlery !== undefined ? needCutlery : true,
       subtotal,
-      shippingFee: shippingFee || 16000,
-      serviceFee: serviceFee || 3000,
+      shippingFee: shippingFee ?? 16000,
+      serviceFee: serviceFee ?? 0,
       discountAmount: discountAmount || 0,
       voucherCode: normalizedVoucherCode,
       totalAmount,
@@ -73,7 +73,10 @@ exports.createOrder = async (req, res) => {
 
 exports.getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user.id }).sort({
+    const orders = await Order.find({
+      user: req.user.id,
+      isHiddenByUser: { $ne: true },
+    }).sort({
       createdAt: -1,
     });
     return res.status(200).json({
@@ -170,6 +173,46 @@ exports.cancelOrder = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: e.message || 'Lỗi server khi hủy đơn hàng',
+    });
+  }
+};
+
+// Ẩn đơn hàng khỏi lịch sử người dùng (Soft delete, giữ nguyên doanh thu & đối soát)
+exports.hideOrderFromHistory = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy đơn hàng',
+      });
+    }
+
+    if (order.user.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền thao tác trên đơn hàng này',
+      });
+    }
+
+    if (order.status !== 'completed' && order.status !== 'cancelled') {
+      return res.status(400).json({
+        success: false,
+        message: 'Chỉ có thể xóa lịch sử các đơn đã hoàn tất hoặc đã hủy',
+      });
+    }
+
+    order.isHiddenByUser = true;
+    await order.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Đã xóa đơn hàng khỏi lịch sử của bạn',
+    });
+  } catch (e) {
+    return res.status(500).json({
+      success: false,
+      message: e.message || 'Lỗi server khi xóa lịch sử đơn hàng',
     });
   }
 };

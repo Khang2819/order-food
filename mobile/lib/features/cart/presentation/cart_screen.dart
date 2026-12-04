@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
 import '../../main_shell/presentation/main_shell_screen.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import 'widgets/cart_delivery_address_card.dart';
@@ -18,29 +20,33 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, state) {
+        // Nếu giỏ hàng chưa chọn địa chỉ mà Sổ địa chỉ đã có sẵn, tự điền địa chỉ mặc định
+        final savedAddresses = context.watch<ProfileCubit>().state.addresses;
+        if (state.deliveryAddress.isEmpty && savedAddresses.isNotEmpty) {
+          final defaultAddr = savedAddresses.firstWhere(
+            (a) => a.isDefault,
+            orElse: () => savedAddresses.first,
+          );
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              context.read<CartCubit>().updateDeliveryAddress(
+                    address: defaultAddr.address,
+                    tag: defaultAddr.title,
+                    note: defaultAddr.note,
+                  );
+            }
+          });
+        }
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
             backgroundColor: Colors.white,
             elevation: 0,
             scrolledUnderElevation: 0.5,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.restaurant_menu_rounded,
-                    color: AppColors.primaryRust,
-                    size: 19,
-                  ),
-                ),
-              ),
+            leadingWidth: 54,
+            leading: const Padding(
+              padding: EdgeInsets.only(left: 16, top: 10, bottom: 10),
+              child: AppBrandLogo(),
             ),
             title: const Text(
               'Giỏ Hàng',
@@ -82,62 +88,20 @@ class CartScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // 1. Banner "Giao siêu tốc 20-25 phút - Bếp đang sẵn sàng"
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFECE5),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.bolt_rounded,
-                              size: 16,
-                              color: AppColors.primaryRust,
-                            ),
-                            const SizedBox(width: 4),
-                            const Text(
-                              'Giao siêu tốc 20–25 phút',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primaryRust,
-                              ),
-                            ),
-                            const Spacer(),
-                            const Text(
-                              'Bếp đang sẵn sàng',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSub,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryRust,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                       const SizedBox(height: 12),
-
-                      // 2. Thẻ Địa chỉ nhận hàng
                       CartDeliveryAddressCard(
                         address: state.deliveryAddress,
                         note: state.deliveryNote,
                         tag: state.addressTag,
-                        onAddressChange: () =>
-                            CartDialogs.showAddressPickerSheet(context),
+                        onAddressChange:
+                            () => CartDialogs.showAddressPickerSheet(context),
                       ),
                       const SizedBox(height: 14),
 
@@ -147,7 +111,10 @@ class CartScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.border, width: 1.1),
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: 1.1,
+                          ),
                           boxShadow: const [
                             BoxShadow(
                               color: Color(0x06000000),
@@ -235,12 +202,14 @@ class CartScreen extends StatelessWidget {
                               ...state.items.map(
                                 (item) => CartItemCard(
                                   item: item,
-                                  onIncrement: () => context
-                                      .read<CartCubit>()
-                                      .incrementQuantity(item.id),
-                                  onDecrement: () => context
-                                      .read<CartCubit>()
-                                      .decrementQuantity(item.id),
+                                  onIncrement:
+                                      () => context
+                                          .read<CartCubit>()
+                                          .incrementQuantity(item.id),
+                                  onDecrement:
+                                      () => context
+                                          .read<CartCubit>()
+                                          .decrementQuantity(item.id),
                                 ),
                               ),
                             const SizedBox(height: 6),
@@ -282,9 +251,10 @@ class CartScreen extends StatelessWidget {
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(5),
                                       ),
-                                      onChanged: (val) => context
-                                          .read<CartCubit>()
-                                          .toggleCutlery(val),
+                                      onChanged:
+                                          (val) => context
+                                              .read<CartCubit>()
+                                              .toggleCutlery(val),
                                     ),
                                   ),
                                 ],
@@ -299,13 +269,13 @@ class CartScreen extends StatelessWidget {
                       CartVoucherAndPaymentSection(
                         voucher: state.appliedVoucher,
                         paymentMethod: state.paymentMethod,
-                        onVoucherChangeTap: () =>
-                            CartDialogs.showVoucherInputSheet(context),
-                        onPaymentMethodTap: () =>
-                            CartDialogs.showPaymentMethodSheet(
-                          context,
-                          state.paymentMethod,
-                        ),
+                        onVoucherChangeTap:
+                            () => CartDialogs.showVoucherInputSheet(context),
+                        onPaymentMethodTap:
+                            () => CartDialogs.showPaymentMethodSheet(
+                              context,
+                              state.paymentMethod,
+                            ),
                       ),
                       const SizedBox(height: 14),
 
@@ -340,10 +310,15 @@ class CartScreen extends StatelessWidget {
 
               // 7. Nút ĐẶT ĐƠN HÀNG cố định dưới cùng
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+                  border: Border(
+                    top: BorderSide(color: AppColors.border, width: 1),
+                  ),
                 ),
                 child: SafeArea(
                   child: SizedBox(
@@ -357,36 +332,50 @@ class CartScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(26),
                         ),
                       ),
-                      onPressed: (state.items.isEmpty || state.isPlacingOrder)
-                          ? null
-                          : () async {
-                              final ok =
-                                  await context.read<CartCubit>().placeOrder(
-                                        address: state.deliveryAddress,
-                                        addressTag: state.addressTag,
-                                        addressNote: state.deliveryNote,
-                                        paymentMethod: state.paymentMethod,
-                                      );
-                              if (!context.mounted) return;
-                              if (ok) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Đặt đơn hàng thành công!'),
-                                    backgroundColor: Color(0xFF16A34A),
-                                  ),
-                                );
-                                MainShellScreen.of(context)?.switchTab(1);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Đặt đơn thất bại, vui lòng đăng nhập hoặc thử lại',
+                      onPressed:
+                          (state.items.isEmpty || state.isPlacingOrder)
+                              ? null
+                              : () async {
+                                if (state.deliveryAddress.trim().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Vui lòng chọn hoặc thêm địa chỉ giao hàng!',
+                                      ),
+                                      backgroundColor: Colors.redAccent,
                                     ),
-                                    backgroundColor: Colors.redAccent,
-                                  ),
-                                );
-                              }
-                            },
+                                  );
+                                  CartDialogs.showAddressPickerSheet(context);
+                                  return;
+                                }
+                                final ok = await context
+                                    .read<CartCubit>()
+                                    .placeOrder(
+                                      address: state.deliveryAddress,
+                                      addressTag: state.addressTag,
+                                      addressNote: state.deliveryNote,
+                                      paymentMethod: state.paymentMethod,
+                                    );
+                                if (!context.mounted) return;
+                                if (ok) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Đặt đơn hàng thành công!'),
+                                      backgroundColor: Color(0xFF16A34A),
+                                    ),
+                                  );
+                                  MainShellScreen.of(context)?.switchTab(1);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Đặt đơn thất bại, vui lòng đăng nhập hoặc thử lại',
+                                      ),
+                                      backgroundColor: Colors.redAccent,
+                                    ),
+                                  );
+                                }
+                              },
                       child: Row(
                         children: [
                           const SizedBox(width: 8),

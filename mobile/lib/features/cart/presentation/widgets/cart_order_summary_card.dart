@@ -43,9 +43,8 @@ class CartOrderSummaryCard extends StatelessWidget {
 
           // Phí giao hàng
           _buildRow(
-            'Phí giao hàng (2.4 km)',
+            'Phí giao hàng',
             CurrencyFormatter.formatVnd(state.shippingFee),
-            showInfoIcon: true,
           ),
           const SizedBox(height: 8),
 
@@ -59,12 +58,6 @@ class CartOrderSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-
-          // Phí dịch vụ
-          _buildRow(
-            'Phí dịch vụ',
-            CurrencyFormatter.formatVnd(state.serviceFee),
-          ),
           const Divider(height: 24, color: AppColors.border),
 
           // Tổng cộng thanh toán

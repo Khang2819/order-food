@@ -14,54 +14,7 @@ class CartCubit extends Cubit<CartState> {
   CartCubit({ApiClient? apiClient, OrderRepository? orderRepository})
       : _apiClient = apiClient ?? ApiClient(),
         _orderRepository = orderRepository ?? OrderRepository(),
-        super(const CartState()) {
-    _initSampleCart();
-  }
-
-  // Khởi tạo sẵn 2 món mẫu khớp 100% hình ảnh
-  void _initSampleCart() {
-    final sampleItems = [
-      CartItemModel(
-        id: 'cart_1',
-        food: const FoodModel(
-          id: '1',
-          name: 'Cơm Tấm Sườn Bì Chả Đặc Biệt',
-          restaurantName: 'Cơm Tấm Ba Ghiền',
-          price: 55000,
-          imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
-          tag: 'Bán chạy nhất hôm nay',
-        ),
-        selectedToppings: const [
-          FoodOption(id: 'top1', name: 'Trứng ốp la lòng đào', price: 10000),
-        ],
-        quantity: 1,
-      ),
-      CartItemModel(
-        id: 'cart_2',
-        food: const FoodModel(
-          id: '2',
-          name: 'Trà Lài Hạt Đác Đười Ươi',
-          restaurantName: 'Trà Sữa Phúc Long',
-          price: 35000,
-          imageUrl: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400',
-          tag: 'Hạ nhiệt tức thì',
-        ),
-        selectedToppings: const [
-          FoodOption(id: 'top2', name: 'Ít ngọt (50% đường), ít đá', price: 0),
-        ],
-        quantity: 1,
-      ),
-    ];
-
-    emit(state.copyWith(
-      items: sampleItems,
-      appliedVoucher: const VoucherModel(
-        code: 'TRUANGON20',
-        title: 'Giảm 20.000đ đơn trưa',
-        discountAmount: 20000,
-      ),
-    ));
-  }
+        super(const CartState());
 
   // Thêm món vào giỏ hàng
   void addItem({

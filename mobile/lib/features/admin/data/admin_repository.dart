@@ -1,4 +1,9 @@
+import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
+import '../../food/models/category_model.dart';
+import '../../food/models/food_model.dart';
+import '../../order/data/order_repository.dart';
+import '../../order/models/order_model.dart';
 import '../models/admin_stats_model.dart';
 
 class AdminRepository {
@@ -59,6 +64,147 @@ class AdminRepository {
       return _fallbackStats;
     } catch (_) {
       return _fallbackStats;
+    }
+  }
+
+  // Lấy danh sách Voucher (GET /api/vouchers)
+  Future<List<Map<String, dynamic>>> fetchVouchers() async {
+    try {
+      final response = await _apiClient.dio.get('/vouchers');
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        return List<Map<String, dynamic>>.from(response.data['data']);
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  // Tạo mã giảm giá mới (POST /api/vouchers) — trả về null nếu thành công
+  Future<String?> createVoucher(Map<String, dynamic> payload) async {
+    try {
+      final response = await _apiClient.dio.post('/vouchers', data: payload);
+      if (response.statusCode == 201) {
+        return null;
+      }
+      return response.data['message'] ?? 'Không thể tạo mã giảm giá';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi phát hành mã giảm giá';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  // ==================== QUẢN LÝ ĐƠN HÀNG ADMIN ====================
+
+  // GET /api/admin/orders
+  Future<List<OrderModel>> fetchAdminOrders({String? status}) async {
+    try {
+      final response = await _apiClient.dio.get(
+        '/admin/orders',
+        queryParameters: {
+          if (status != null && status.isNotEmpty && status != 'all')
+            'status': status,
+          'limit': 50,
+        },
+      );
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        final list = response.data['data'] as List;
+        return list
+            .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+    return OrderRepository.mockOrders;
+  }
+
+  // PUT /api/admin/orders/:id/status
+  Future<String?> updateOrderStatus(
+    String orderId,
+    String status, {
+    String? cancelReason,
+  }) async {
+    try {
+      final response = await _apiClient.dio.put(
+        '/admin/orders/$orderId/status',
+        data: {
+          'status': status,
+          if (cancelReason != null) 'cancelReason': cancelReason,
+        },
+      );
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể cập nhật trạng thái';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi cập nhật trạng thái đơn';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  // ==================== QUẢN LÝ THỰC ĐƠN ADMIN ====================
+
+  Future<List<FoodModel>> fetchAllFoods() async {
+    try {
+      final response = await _apiClient.dio.get(
+        '/foods',
+        queryParameters: {'limit': 50},
+      );
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        return (response.data['data'] as List)
+            .map((e) => FoodModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<List<CategoryModel>> fetchCategories() async {
+    try {
+      final response = await _apiClient.dio.get('/categories');
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        return (response.data['data'] as List)
+            .map((e) => CategoryModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<String?> createFood(Map<String, dynamic> payload) async {
+    try {
+      final response = await _apiClient.dio.post('/foods', data: payload);
+      if (response.statusCode == 201) return null;
+      return response.data['message'] ?? 'Không thể thêm món ăn';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi thêm món ăn';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> updateFood(
+    String foodId,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final response =
+          await _apiClient.dio.put('/foods/$foodId', data: payload);
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể cập nhật món ăn';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi cập nhật món ăn';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> deleteFood(String foodId) async {
+    try {
+      final response = await _apiClient.dio.delete('/foods/$foodId');
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể xóa món ăn';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi xóa món ăn';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
     }
   }
 }

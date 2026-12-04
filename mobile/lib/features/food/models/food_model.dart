@@ -40,6 +40,7 @@ class FoodModel {
   final String secretTip;
   final String soldCount;
   final String categoryId;
+  final bool isAvailable;
   final List<FoodOption> sizes;
   final List<FoodOption> toppings;
 
@@ -58,6 +59,7 @@ class FoodModel {
     this.secretTip = 'Sườn ướp nước mắm nhĩ Phú Quốc nướng than hoa thơm lừng.',
     this.soldCount = '1.2k+ đã mua',
     this.categoryId = '',
+    this.isAvailable = true,
     this.sizes = const [],
     this.toppings = const [],
   });
@@ -108,6 +110,7 @@ class FoodModel {
       secretTip: (json['secretTip'] ?? 'Chế biến tươi mới mỗi ngày, gia vị đậm đà thơm ngon.').toString(),
       soldCount: (json['soldCount'] ?? '1.2k+ đã mua').toString(),
       categoryId: parsedCategoryId,
+      isAvailable: json['isAvailable'] ?? true,
       sizes: parsedSizes,
       toppings: parsedToppings,
     );
@@ -129,6 +132,7 @@ class FoodModel {
       'secretTip': secretTip,
       'soldCount': soldCount,
       'categoryId': categoryId,
+      'isAvailable': isAvailable,
       'sizes': sizes.map((item) => item.toJson()).toList(),
       'toppings': toppings.map((item) => item.toJson()).toList(),
     };

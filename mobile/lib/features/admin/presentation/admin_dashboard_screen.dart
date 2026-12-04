@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/storage/token_storage.dart';
+import '../../../../core/widgets/app_brand_logo.dart';
+import '../../auth/cubit/auth_cubit.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../cubit/admin_dashboard_cubit.dart';
 import '../cubit/admin_dashboard_state.dart';
@@ -44,7 +45,7 @@ class _AdminDashboardView extends StatelessWidget {
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              await TokenStorage.removeToken();
+              await context.read<AuthCubit>().logout();
               if (context.mounted) {
                 Navigator.pushAndRemoveUntil(
                   context,
@@ -75,21 +76,9 @@ class _AdminDashboardView extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         leadingWidth: 54,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16, top: 10, bottom: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.primaryRust,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.admin_panel_settings_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 16, top: 10, bottom: 10),
+          child: AppBrandLogo(),
         ),
         title: Row(
           children: [
@@ -227,7 +216,7 @@ class _AdminDashboardView extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 1.18,
+                      childAspectRatio: 1.0,
                       children: [
                         AdminStatCard(
                           title: 'Đơn chờ duyệt',

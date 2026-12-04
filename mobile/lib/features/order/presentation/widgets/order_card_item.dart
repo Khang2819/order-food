@@ -9,6 +9,7 @@ class OrderCardItem extends StatelessWidget {
   final VoidCallback? onReorderTap;
   final VoidCallback? onReviewTap;
   final VoidCallback? onFindSimilarTap;
+  final VoidCallback? onHideTap;
 
   const OrderCardItem({
     super.key,
@@ -17,6 +18,7 @@ class OrderCardItem extends StatelessWidget {
     this.onReorderTap,
     this.onReviewTap,
     this.onFindSimilarTap,
+    this.onHideTap,
   });
 
   @override
@@ -127,8 +129,29 @@ class OrderCardItem extends StatelessWidget {
               ),
               const SizedBox(width: 6),
 
-              // Tag trạng thái (Đã giao / Đã hủy đơn / Đang giao)
-              _buildStatusBadge(),
+              // Tag trạng thái + Nút xóa khỏi lịch sử (chỉ hiện với đơn đã xong/đã hủy)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildStatusBadge(),
+                  if (onHideTap != null &&
+                      (order.status == 'completed' ||
+                          order.status == 'cancelled')) ...[
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: onHideTap,
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                          color: AppColors.textHint,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 12),

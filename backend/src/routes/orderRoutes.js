@@ -9,5 +9,6 @@ router.post('/', orderController.createOrder);
 router.get('/my-orders', orderController.getMyOrders);
 router.get('/:id', orderController.getOrderById);
 router.put('/:id/cancel', orderController.cancelOrder);
+router.put('/:id/hide', orderController.hideOrderFromHistory);
 
 module.exports = router;
