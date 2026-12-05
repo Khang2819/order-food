@@ -4,6 +4,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../cart/cubit/cart_cubit.dart';
 import '../../profile/cubit/profile_cubit.dart';
+import '../../review/cubit/food_review_cubit.dart';
+import '../../review/presentation/widgets/food_reviews_section.dart';
 import '../models/food_model.dart';
 import 'widgets/food_option_selector.dart';
 
@@ -57,7 +59,9 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocProvider(
+      create: (_) => FoodReviewCubit()..fetchReviewsByFood(_food.id),
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -194,6 +198,13 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 
                   // 7. Mục "Ghi chú cho quán"
                   _buildNoteSection(),
+                  const SizedBox(height: 22),
+
+                  // 8. Đánh giá & Bình luận từ khách hàng
+                  FoodReviewsSection(
+                    averageRating: _food.rating,
+                    ratingCount: _food.ratingCount,
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -240,6 +251,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

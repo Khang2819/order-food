@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../review/presentation/widgets/order_review_bottom_sheet.dart';
 import '../cubit/order_tracking_cubit.dart';
 import '../cubit/order_tracking_state.dart';
 import '../models/order_model.dart';
@@ -118,6 +119,27 @@ class _OrderTrackingView extends StatelessWidget {
                 const SizedBox(height: 14),
                 _buildSummaryCard(),
                 const SizedBox(height: 20),
+                if (order.status == 'completed')
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryRust,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      onPressed: () => OrderReviewBottomSheet.show(context, order),
+                      icon: const Icon(Icons.star_rounded, size: 20),
+                      label: const Text(
+                        'Đánh giá món ăn',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
                 if (order.status == 'pending')
                   SizedBox(
                     width: double.infinity,

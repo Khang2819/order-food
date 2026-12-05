@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_brand_logo.dart';
+import '../../review/presentation/widgets/order_review_bottom_sheet.dart';
 import '../cubit/order_list_cubit.dart';
 import '../cubit/order_list_state.dart';
 import 'order_tracking_screen.dart';
@@ -204,7 +205,9 @@ class _OrderHistoryView extends StatelessWidget {
                               ),
                             );
                           },
-                          onReviewTap: () {},
+                          onReviewTap: () {
+                            OrderReviewBottomSheet.show(context, order);
+                          },
                           onFindSimilarTap: () {},
                           onHideTap: () async {
                             final confirm = await showDialog<bool>(

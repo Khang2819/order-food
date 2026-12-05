@@ -14,6 +14,7 @@ import 'widgets/profile_header_card.dart';
 import 'widgets/profile_payment_methods_section.dart';
 import 'widgets/profile_settings_and_utilities_section.dart';
 import 'change_password_screen.dart';
+import 'favorite_foods_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -211,6 +212,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // 4. Cài đặt & Tiện ích
                   ProfileSettingsAndUtilitiesSection(
+                    onFavoritesTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const FavoriteFoodsScreen(),
+                        ),
+                      );
+                    },
                     onSecurityTap: () {
                       Navigator.push(
                         context,

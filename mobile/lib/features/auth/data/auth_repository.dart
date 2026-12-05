@@ -49,8 +49,12 @@ class AuthRepository {
       final token = response.data['token'] as String;
       final user = UserModel.fromJson(response.data['user']);
 
-      // Lưu token và tên vào thiết bị
-      await TokenStorage.saveToken(token, userName: user.name);
+      // Lưu token, tên và quyền (user/admin) vào thiết bị
+      await TokenStorage.saveToken(
+        token,
+        userName: user.name,
+        userRole: user.role,
+      );
 
       return (user: user, token: token);
     } on DioException catch (e) {

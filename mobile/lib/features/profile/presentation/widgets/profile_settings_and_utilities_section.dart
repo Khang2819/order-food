@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class ProfileSettingsAndUtilitiesSection extends StatelessWidget {
+  final VoidCallback? onFavoritesTap;
   final VoidCallback? onSecurityTap;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onSupportTap;
 
   const ProfileSettingsAndUtilitiesSection({
     super.key,
+    this.onFavoritesTap,
     this.onSecurityTap,
     this.onNotificationTap,
     this.onSupportTap,
@@ -21,11 +23,7 @@ class ProfileSettingsAndUtilitiesSection extends StatelessWidget {
         // 1. Tiêu đề "Cài đặt & Tiện ích"
         Row(
           children: const [
-            Icon(
-              Icons.tune_rounded,
-              size: 19,
-              color: AppColors.primaryRust,
-            ),
+            Icon(Icons.tune_rounded, size: 19, color: AppColors.primaryRust),
             SizedBox(width: 6),
             Text(
               'Cài đặt & Tiện ích',
@@ -55,13 +53,31 @@ class ProfileSettingsAndUtilitiesSection extends StatelessWidget {
           ),
           child: Column(
             children: [
+              // Món ăn yêu thích
+              _buildMenuItem(
+                icon: Icons.favorite_border_rounded,
+                title: 'Món ăn yêu thích',
+                onTap: onFavoritesTap,
+              ),
+              const Divider(
+                height: 1,
+                indent: 56,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
+
               // Đổi mật khẩu & Bảo mật
               _buildMenuItem(
                 icon: Icons.history_rounded,
                 title: 'Đổi mật khẩu & Bảo mật',
                 onTap: onSecurityTap,
               ),
-              const Divider(height: 1, indent: 56, endIndent: 16, color: AppColors.border),
+              const Divider(
+                height: 1,
+                indent: 56,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
 
               // Cài đặt thông báo (Tag "Bật")
               _buildMenuItem(
@@ -70,7 +86,12 @@ class ProfileSettingsAndUtilitiesSection extends StatelessWidget {
                 trailingText: 'Bật',
                 onTap: onNotificationTap,
               ),
-              const Divider(height: 1, indent: 56, endIndent: 16, color: AppColors.border),
+              const Divider(
+                height: 1,
+                indent: 56,
+                endIndent: 16,
+                color: AppColors.border,
+              ),
 
               // Trung tâm trợ giúp & CSKH 24/7
               _buildMenuItem(
@@ -106,11 +127,7 @@ class ProfileSettingsAndUtilitiesSection extends StatelessWidget {
                 color: Color(0xFFF3F4F6),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: AppColors.textMain,
-              ),
+              child: Icon(icon, size: 18, color: AppColors.textMain),
             ),
             const SizedBox(width: 12),
 

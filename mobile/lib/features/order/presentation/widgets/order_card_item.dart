@@ -25,8 +25,10 @@ class OrderCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isCancelled = order.status == 'cancelled';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+    return GestureDetector(
+      onTap: onDetailTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -262,6 +264,7 @@ class OrderCardItem extends StatelessWidget {
           _buildActionButtons(context, isCancelled),
         ],
       ),
+      ),
     );
   }
 
@@ -344,33 +347,129 @@ class OrderCardItem extends StatelessWidget {
       );
     }
 
-    // Đơn thành công: 2 nút (Nút phụ bên trái + Nút ĐẶT LẠI ĐƠN màu cam đất)
-    final bool hasRating = order.id == 'ord_02';
+    // Đơn thành công: 3 nút (Xem chi tiết | ⭐ Đánh giá | Đặt lại)
+    final bool canReview = order.status == 'completed' && onReviewTap != null;
+
+    if (canReview) {
+      return Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: GestureDetector(
+              onTap: onDetailTap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFE5E7EB),
+                    width: 1.1,
+                  ),
+                ),
+                child: const Center(
+                  child: Text(
+                    'Chi tiết',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: GestureDetector(
+              onTap: onReviewTap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFFDE68A),
+                    width: 1.1,
+                  ),
+                ),
+                child: const Center(
+                  child: Text(
+                    '⭐ Đánh giá',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFD97706),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 4,
+            child: GestureDetector(
+              onTap: onReorderTap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryRust,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x208B3A1C),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.replay_rounded, size: 14, color: Colors.white),
+                    SizedBox(width: 4),
+                    Text(
+                      'ĐẶT LẠI',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Row(
       children: [
-        // Nút bên trái: "Xem chi tiết" HOẶC "Đánh giá 5★"
+        // Nút bên trái: "Xem chi tiết"
         Expanded(
           flex: 4,
           child: GestureDetector(
-            onTap: hasRating ? onReviewTap : onDetailTap,
+            onTap: onDetailTap,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 9),
               decoration: BoxDecoration(
-                color: hasRating ? const Color(0xFFF3F4F6) : Colors.white,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border:
-                    hasRating
-                        ? null
-                        : Border.all(
-                          color: const Color(0xFFE5E7EB),
-                          width: 1.1,
-                        ),
+                border: Border.all(
+                  color: const Color(0xFFE5E7EB),
+                  width: 1.1,
+                ),
               ),
-              child: Center(
+              child: const Center(
                 child: Text(
-                  hasRating ? '⭐ Đánh giá 5★' : 'Xem chi tiết',
-                  style: const TextStyle(
+                  'Xem chi tiết',
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF374151),

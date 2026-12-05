@@ -120,17 +120,31 @@ class ProfileCubit extends Cubit<ProfileState> {
     return errorMsg;
   }
 
+  Future<void> loadFavorites() async {
+    emit(state.copyWith(isLoadingFavorites: true));
+    final foods = await _profileRepository.getFavorites();
+    emit(
+      state.copyWith(
+        favoriteFoods: foods,
+        favoriteIds: foods.map((e) => e.id).toList(),
+        isLoadingFavorites: false,
+      ),
+    );
+  }
+
   Future<bool?> toggleFavorite(String foodId) async {
     final isFavorite = await _profileRepository.toggleFavorite(foodId);
     if (isFavorite == null) return null;
 
-    final updated = List<String>.from(state.favoriteIds);
+    final updatedIds = List<String>.from(state.favoriteIds);
+    var updatedFoods = state.favoriteFoods;
     if (isFavorite) {
-      if (!updated.contains(foodId)) updated.add(foodId);
+      if (!updatedIds.contains(foodId)) updatedIds.add(foodId);
     } else {
-      updated.remove(foodId);
+      updatedIds.remove(foodId);
+      updatedFoods = updatedFoods.where((f) => f.id != foodId).toList();
     }
-    emit(state.copyWith(favoriteIds: updated));
+    emit(state.copyWith(favoriteIds: updatedIds, favoriteFoods: updatedFoods));
     return isFavorite;
   }
 }

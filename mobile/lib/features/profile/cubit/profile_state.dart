@@ -1,3 +1,4 @@
+import '../../food/models/food_model.dart';
 import '../models/delivery_address_model.dart';
 
 class ProfileState {
@@ -7,8 +8,10 @@ class ProfileState {
   final String avatar;
   final List<DeliveryAddressModel> addresses;
   final List<String> favoriteIds;
+  final List<FoodModel> favoriteFoods;
   final bool isLoading;
   final bool isUpdating;
+  final bool isLoadingFavorites;
   final String? errorMessage;
 
   const ProfileState({
@@ -18,8 +21,10 @@ class ProfileState {
     this.avatar = '',
     this.addresses = const [],
     this.favoriteIds = const [],
+    this.favoriteFoods = const [],
     this.isLoading = false,
     this.isUpdating = false,
+    this.isLoadingFavorites = false,
     this.errorMessage,
   });
 
@@ -30,8 +35,10 @@ class ProfileState {
     String? avatar,
     List<DeliveryAddressModel>? addresses,
     List<String>? favoriteIds,
+    List<FoodModel>? favoriteFoods,
     bool? isLoading,
     bool? isUpdating,
+    bool? isLoadingFavorites,
     String? errorMessage,
   }) {
     return ProfileState(
@@ -41,8 +48,10 @@ class ProfileState {
       avatar: avatar ?? this.avatar,
       addresses: addresses ?? this.addresses,
       favoriteIds: favoriteIds ?? this.favoriteIds,
+      favoriteFoods: favoriteFoods ?? this.favoriteFoods,
       isLoading: isLoading ?? this.isLoading,
       isUpdating: isUpdating ?? this.isUpdating,
+      isLoadingFavorites: isLoadingFavorites ?? this.isLoadingFavorites,
       errorMessage: errorMessage,
     );
   }
