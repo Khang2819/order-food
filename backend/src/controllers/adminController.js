@@ -165,6 +165,18 @@ exports.updateOrderStatus = async (req, res) => {
       });
     }
 
+    // Không cho duyệt/hoàn tất đơn thanh toán online khi khách chưa thanh toán
+    if (
+      order.paymentMethod !== 'cash' &&
+      order.paymentStatus !== 'paid' &&
+      status !== 'cancelled'
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Khách hàng chưa thanh toán đơn online này, không thể duyệt đơn',
+      });
+    }
+
     const previousStatus = order.status;
     order.status = status;
 

@@ -302,7 +302,9 @@ class AdminOrderManageCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: order.paymentMethod == 'cash'
                                   ? const Color(0xFFD97706)
-                                  : const Color(0xFF16A34A),
+                                  : order.isPaid
+                                      ? const Color(0xFF16A34A)
+                                      : const Color(0xFFDC2626),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -310,13 +312,17 @@ class AdminOrderManageCard extends StatelessWidget {
                           Text(
                             order.paymentMethod == 'cash'
                                 ? 'Tiền mặt (COD)'
-                                : 'Đã thanh toán ${order.paymentMethodLabel}',
+                                : order.isPaid
+                                    ? 'Đã thanh toán ${order.paymentMethodLabel}'
+                                    : 'Chưa thanh toán (${order.paymentMethodLabel})',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: order.paymentMethod == 'cash'
                                   ? const Color(0xFFB45309)
-                                  : const Color(0xFF15803D),
+                                  : order.isPaid
+                                      ? const Color(0xFF15803D)
+                                      : const Color(0xFFDC2626),
                             ),
                           ),
                         ],
@@ -410,6 +416,9 @@ class AdminOrderManageCard extends StatelessWidget {
       );
     }
 
+    final bool awaitingOnlinePayment =
+        order.paymentMethod != 'cash' && !order.isPaid;
+
     if (isPending) {
       return Row(
         children: [
@@ -443,33 +452,31 @@ class AdminOrderManageCard extends StatelessWidget {
               height: 46,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFC2410C),
+                  backgroundColor:
+                      awaitingOnlinePayment
+                          ? const Color(0xFFD1D5DB)
+                          : const Color(0xFFC2410C),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                onPressed: () => onUpdateStatus('preparing'),
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'TIẾP NHẬN & NẤU',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12.5,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                    Text(
-                      'Chạm để xác nhận ngay',
-                      style: TextStyle(
-                        color: Color(0xFFFFE4D6),
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
+                onPressed:
+                    awaitingOnlinePayment
+                        ? null
+                        : () => onUpdateStatus('preparing'),
+                child: Text(
+                  awaitingOnlinePayment
+                      ? 'Chờ khách thanh toán'
+                      : 'Tiếp nhận & Nấu',
+                  style: TextStyle(
+                    color:
+                        awaitingOnlinePayment
+                            ? const Color(0xFF6B7280)
+                            : Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),

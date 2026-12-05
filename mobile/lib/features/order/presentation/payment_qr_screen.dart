@@ -16,7 +16,6 @@ class PaymentQrScreen extends StatefulWidget {
 }
 
 class _PaymentQrScreenState extends State<PaymentQrScreen> {
-  // Cấu hình tài khoản nhận VietQR (có thể đổi sang ngân hàng/STK của bạn)
   static const String _bankId = 'MB';
   static const String _bankName = 'MB Bank (Quân Đội)';
   static const String _accountNo = '0364794543';
@@ -47,7 +46,9 @@ class _PaymentQrScreenState extends State<PaymentQrScreen> {
 
   String get _shortOrderCode {
     final id = widget.order.id;
-    return id.length > 6 ? id.substring(id.length - 6).toUpperCase() : id.toUpperCase();
+    return id.length > 6
+        ? id.substring(id.length - 6).toUpperCase()
+        : id.toUpperCase();
   }
 
   String get _transferContent => 'BEPVIET $_shortOrderCode';
@@ -226,19 +227,20 @@ class _PaymentQrScreenState extends State<PaymentQrScreen> {
                             ),
                           );
                         },
-                        errorBuilder: (_, __, ___) => const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text(
-                              'Không tải được ảnh QR.\nVui lòng chuyển khoản theo thông tin bên dưới.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.textSub,
+                        errorBuilder:
+                            (_, __, ___) => const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text(
+                                  'Không tải được ảnh QR.\nVui lòng chuyển khoản theo thông tin bên dưới.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.textSub,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
                       ),
                     ),
                   ),
@@ -314,10 +316,7 @@ class _PaymentQrScreenState extends State<PaymentQrScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSub,
-            ),
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textSub),
           ),
           const Spacer(),
           Text(
