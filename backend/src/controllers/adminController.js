@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const Food = require('../models/Food');
 const User = require('../models/User');
 const Voucher = require('../models/Voucher');
+const { emitOrderUpdated } = require('../sockets/orderSocket');
 
 // GET /api/admin/stats — Thống kê tổng quan doanh thu, đơn hàng, món bán chạy
 exports.getDashboardStats = async (req, res) => {
@@ -182,6 +183,12 @@ exports.updateOrderStatus = async (req, res) => {
     }
 
     await order.save();
+
+    const populatedOrder = await Order.findById(order._id).populate(
+      'user',
+      'name phone email'
+    );
+    emitOrderUpdated(populatedOrder || order);
 
     return res.status(200).json({
       success: true,

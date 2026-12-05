@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/socket_service.dart';
 import '../data/auth_repository.dart';
 import '../models/user_model.dart';
 import 'auth_state.dart';
@@ -57,6 +58,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   // 3. Hàm Đăng xuất
   Future<void> logout() async {
+    SocketService.instance.disconnect();
     await _authRepository.logout();
     emit(const AuthUnauthenticated());
   }

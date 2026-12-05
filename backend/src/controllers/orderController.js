@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Voucher = require('../models/Voucher');
+const { emitNewOrder, emitOrderUpdated } = require('../sockets/orderSocket');
 
 exports.createOrder = async (req, res) => {
   try {
@@ -57,6 +58,12 @@ exports.createOrder = async (req, res) => {
         { $inc: { usedCount: 1 } }
       );
     }
+
+    const populatedOrder = await Order.findById(newOrder._id).populate(
+      'user',
+      'name phone email'
+    );
+    emitNewOrder(populatedOrder || newOrder);
 
     return res.status(201).json({
       success: true,
@@ -163,6 +170,12 @@ exports.cancelOrder = async (req, res) => {
         { $inc: { usedCount: -1 } }
       );
     }
+
+    const populatedCancelled = await Order.findById(order._id).populate(
+      'user',
+      'name phone email'
+    );
+    emitOrderUpdated(populatedCancelled || order);
 
     return res.status(200).json({
       success: true,

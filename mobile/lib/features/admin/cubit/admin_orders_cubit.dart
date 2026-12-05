@@ -1,19 +1,69 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/socket_service.dart';
+import '../../order/models/order_model.dart';
 import '../data/admin_repository.dart';
 import 'admin_orders_state.dart';
 
 class AdminOrdersCubit extends Cubit<AdminOrdersState> {
   final AdminRepository _adminRepository;
   Timer? _autoAcceptTimer;
+  StreamSubscription<Map<String, dynamic>>? _newOrderSub;
+  StreamSubscription<Map<String, dynamic>>? _orderUpdatedSub;
 
   AdminOrdersCubit({AdminRepository? adminRepository})
       : _adminRepository = adminRepository ?? AdminRepository(),
-        super(const AdminOrdersInitial());
+        super(const AdminOrdersInitial()) {
+    _initRealtimeListeners();
+  }
+
+  void _initRealtimeListeners() {
+    SocketService.instance.connect();
+
+    _newOrderSub = SocketService.instance.onNewOrder.listen((data) async {
+      if (isClosed || state is! AdminOrdersLoaded) return;
+      final incoming = OrderModel.fromJson(data);
+      if (incoming.id.isEmpty) return;
+
+      final current = state as AdminOrdersLoaded;
+      final exists = current.orders.any((o) => o.id == incoming.id);
+      if (exists) return;
+
+      var updatedList = [incoming, ...current.orders];
+      if (current.autoAcceptOrders && incoming.status == 'pending') {
+        final err = await _adminRepository.updateOrderStatus(
+          incoming.id,
+          'preparing',
+        );
+        if (err == null) {
+          updatedList = await _adminRepository.fetchAdminOrders();
+        }
+      }
+
+      if (!isClosed && state is AdminOrdersLoaded) {
+        emit((state as AdminOrdersLoaded).copyWith(orders: updatedList));
+      }
+    });
+
+    _orderUpdatedSub = SocketService.instance.onOrderUpdated.listen((data) {
+      if (isClosed || state is! AdminOrdersLoaded) return;
+      final updatedOrder = OrderModel.fromJson(data);
+      if (updatedOrder.id.isEmpty) return;
+
+      final current = state as AdminOrdersLoaded;
+      final updatedList =
+          current.orders
+              .map((o) => o.id == updatedOrder.id ? updatedOrder : o)
+              .toList();
+      emit(current.copyWith(orders: updatedList));
+    });
+  }
 
   @override
   Future<void> close() {
     _autoAcceptTimer?.cancel();
+    _newOrderSub?.cancel();
+    _orderUpdatedSub?.cancel();
     return super.close();
   }
 

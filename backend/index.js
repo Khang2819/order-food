@@ -1,7 +1,9 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const { initSocket } = require('./src/sockets/orderSocket');
 
 const authRoutes = require('./src/routes/authRoutes');
 const foodRoutes = require('./src/routes/foodRoutes');
@@ -11,6 +13,8 @@ const voucherRoutes = require('./src/routes/voucherRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 
 const app = express();
+const server = http.createServer(app);
+initSocket(server);
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
 
@@ -33,6 +37,6 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server Order Food đang hoạt động tốt!' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server Express đang chạy tại: http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Server Express & Socket.io đang chạy tại: http://localhost:${PORT}`);
 });
