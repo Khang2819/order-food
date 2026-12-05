@@ -7,6 +7,7 @@ import '../../auth/presentation/login_screen.dart';
 import '../cubit/admin_dashboard_cubit.dart';
 import '../cubit/admin_dashboard_state.dart';
 import 'admin_shell_screen.dart';
+import 'admin_users_screen.dart';
 import 'widgets/admin_quick_actions_section.dart';
 import 'widgets/admin_revenue_banner.dart';
 import 'widgets/admin_stat_card.dart';
@@ -256,6 +257,12 @@ class _AdminDashboardView extends StatelessWidget {
                           icon: Icons.group_rounded,
                           iconColor: const Color(0xFF2563EB),
                           iconBgColor: const Color(0xFFEFF6FF),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminUsersScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -270,12 +277,10 @@ class _AdminDashboardView extends StatelessWidget {
                       onVouchersTap: () =>
                           AdminShellScreen.of(context)?.switchTab(3),
                       onUsersTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Hiện có ${stats.totalUsers} khách hàng đang hoạt động',
-                            ),
-                            backgroundColor: AppColors.primaryRust,
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AdminUsersScreen(),
                           ),
                         );
                       },

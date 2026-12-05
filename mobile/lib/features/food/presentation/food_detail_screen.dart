@@ -38,7 +38,6 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     super.dispose();
   }
 
-  // Tính tổng tiền động (Giá gốc + Size + Các Topping chọn) * Số lượng
   double get _totalPrice {
     double total = _food.price;
 
@@ -62,196 +61,205 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     return BlocProvider(
       create: (_) => FoodReviewCubit()..fetchReviewsByFood(_food.id),
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textMain),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Chi Tiết Món Ăn',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textMain,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.textMain,
+            ),
+            onPressed: () => Navigator.pop(context),
           ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryRust,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
+          title: const Text(
+            'Chi Tiết Món Ăn',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textMain,
             ),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Ảnh món ăn lớn kèm các nút tương tác
-                  _buildHeroImage(),
-                  const SizedBox(height: 16),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryRust,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Ảnh món ăn lớn kèm các nút tương tác
+                    _buildHeroImage(),
+                    const SizedBox(height: 16),
 
-                  // 2. Tên món ăn & Giá tiền
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _food.name,
+                    // 2. Tên món ăn & Giá tiền
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _food.name,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textMain,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          CurrencyFormatter.formatVnd(_food.price),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.textMain,
-                            height: 1.2,
+                            color: AppColors.primaryRust,
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // 3. Mô tả món ăn
+                    Text(
+                      _food.description,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSub,
+                        height: 1.45,
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        CurrencyFormatter.formatVnd(_food.price),
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.primaryRust,
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 4. Thông số (Sao, Thời gian, Calories) & Bí quyết gia truyền
+                    FoodMetaPillsAndSecretCard(food: _food),
+                    const SizedBox(height: 22),
+
+                    // 5. Mục "Chọn kích cỡ" (Radio)
+                    if (_food.sizes.isNotEmpty) ...[
+                      const FoodOptionSectionHeader(
+                        title: 'Chọn kích cỡ',
+                        badgeText: 'Bắt buộc',
+                        isBadgeRequired: true,
+                      ),
+                      const SizedBox(height: 10),
+                      ..._food.sizes.map(
+                        (size) => FoodSizeOptionTile(
+                          size: size,
+                          isSelected: size.id == _selectedSizeId,
+                          onTap:
+                              () => setState(() => _selectedSizeId = size.id),
                         ),
                       ),
+                      const SizedBox(height: 20),
                     ],
-                  ),
-                  const SizedBox(height: 10),
 
-                  // 3. Mô tả món ăn
-                  Text(
-                    _food.description,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSub,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 4. Thông số (Sao, Thời gian, Calories) & Bí quyết gia truyền
-                  FoodMetaPillsAndSecretCard(food: _food),
-                  const SizedBox(height: 22),
-
-                  // 5. Mục "Chọn kích cỡ" (Radio)
-                  if (_food.sizes.isNotEmpty) ...[
-                    const FoodOptionSectionHeader(
-                      title: 'Chọn kích cỡ',
-                      badgeText: 'Bắt buộc',
-                      isBadgeRequired: true,
-                    ),
-                    const SizedBox(height: 10),
-                    ..._food.sizes.map(
-                      (size) => FoodSizeOptionTile(
-                        size: size,
-                        isSelected: size.id == _selectedSizeId,
-                        onTap: () => setState(() => _selectedSizeId = size.id),
+                    // 6. Mục "Topping thêm yêu thích" (Checkbox)
+                    if (_food.toppings.isNotEmpty) ...[
+                      const FoodOptionSectionHeader(
+                        title: 'Topping thêm yêu thích',
+                        badgeText: 'Tùy chọn',
+                        isBadgeRequired: false,
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-
-                  // 6. Mục "Topping thêm yêu thích" (Checkbox)
-                  if (_food.toppings.isNotEmpty) ...[
-                    const FoodOptionSectionHeader(
-                      title: 'Topping thêm yêu thích',
-                      badgeText: 'Tùy chọn',
-                      isBadgeRequired: false,
-                    ),
-                    const SizedBox(height: 10),
-                    ..._food.toppings.map(
-                      (top) => FoodToppingOptionTile(
-                        topping: top,
-                        isChecked: _selectedToppingIds.contains(top.id),
-                        onTap: () {
-                          setState(() {
-                            if (_selectedToppingIds.contains(top.id)) {
-                              _selectedToppingIds.remove(top.id);
-                            } else {
-                              _selectedToppingIds.add(top.id);
-                            }
-                          });
-                        },
+                      const SizedBox(height: 10),
+                      ..._food.toppings.map(
+                        (top) => FoodToppingOptionTile(
+                          topping: top,
+                          isChecked: _selectedToppingIds.contains(top.id),
+                          onTap: () {
+                            setState(() {
+                              if (_selectedToppingIds.contains(top.id)) {
+                                _selectedToppingIds.remove(top.id);
+                              } else {
+                                _selectedToppingIds.add(top.id);
+                              }
+                            });
+                          },
+                        ),
                       ),
+                      const SizedBox(height: 20),
+                    ],
+
+                    // 7. Mục "Ghi chú cho quán"
+                    _buildNoteSection(),
+                    const SizedBox(height: 22),
+
+                    // 8. Đánh giá & Bình luận từ khách hàng
+                    FoodReviewsSection(
+                      averageRating: _food.rating,
+                      ratingCount: _food.ratingCount,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                   ],
-
-                  // 7. Mục "Ghi chú cho quán"
-                  _buildNoteSection(),
-                  const SizedBox(height: 22),
-
-                  // 8. Đánh giá & Bình luận từ khách hàng
-                  FoodReviewsSection(
-                    averageRating: _food.rating,
-                    ratingCount: _food.ratingCount,
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                ),
               ),
             ),
-          ),
 
-          // 8. Thanh cố định dưới cùng
-          FoodDetailBottomBar(
-            quantity: _quantity,
-            totalPrice: _totalPrice,
-            onDecrement: () {
-              if (_quantity > 1) setState(() => _quantity--);
-            },
-            onIncrement: () => setState(() => _quantity++),
-            onAddToCart: () {
-              final selectedSize = _food.sizes.isNotEmpty
-                  ? _food.sizes.firstWhere(
-                      (s) => s.id == _selectedSizeId,
-                      orElse: () => _food.sizes.first,
-                    )
-                  : null;
-              final selectedToppings = _food.toppings
-                  .where((t) => _selectedToppingIds.contains(t.id))
-                  .toList();
+            // 8. Thanh cố định dưới cùng
+            FoodDetailBottomBar(
+              quantity: _quantity,
+              totalPrice: _totalPrice,
+              onDecrement: () {
+                if (_quantity > 1) setState(() => _quantity--);
+              },
+              onIncrement: () => setState(() => _quantity++),
+              onAddToCart: () {
+                final selectedSize =
+                    _food.sizes.isNotEmpty
+                        ? _food.sizes.firstWhere(
+                          (s) => s.id == _selectedSizeId,
+                          orElse: () => _food.sizes.first,
+                        )
+                        : null;
+                final selectedToppings =
+                    _food.toppings
+                        .where((t) => _selectedToppingIds.contains(t.id))
+                        .toList();
 
-              context.read<CartCubit>().addItem(
-                    food: _food,
-                    size: selectedSize,
-                    toppings: selectedToppings,
-                    quantity: _quantity,
-                    note: _noteController.text.trim(),
-                  );
+                context.read<CartCubit>().addItem(
+                  food: _food,
+                  size: selectedSize,
+                  toppings: selectedToppings,
+                  quantity: _quantity,
+                  note: _noteController.text.trim(),
+                );
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Đã thêm $_quantity x ${_food.name.replaceAll('\n', ' ')} vào giỏ (${CurrencyFormatter.formatVnd(_totalPrice)})!',
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Đã thêm $_quantity x ${_food.name.replaceAll('\n', ' ')} vào giỏ (${CurrencyFormatter.formatVnd(_totalPrice)})!',
+                    ),
+                    backgroundColor: AppColors.primaryRust,
                   ),
-                  backgroundColor: AppColors.primaryRust,
-                ),
-              );
-              Navigator.pop(context);
-            },
-          ),
-        ],
+                );
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 
@@ -285,14 +293,15 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                   .favoriteIds
                   .contains(_food.id);
               return _buildCircleIconButton(
-                icon: isFav
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+                icon:
+                    isFav
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                 iconColor: isFav ? Colors.red : AppColors.textMain,
                 onTap: () async {
-                  final res = await context
-                      .read<ProfileCubit>()
-                      .toggleFavorite(_food.id);
+                  final res = await context.read<ProfileCubit>().toggleFavorite(
+                    _food.id,
+                  );
                   if (!context.mounted) return;
                   if (res != null) {
                     ScaffoldMessenger.of(context).showSnackBar(

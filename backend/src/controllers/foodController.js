@@ -8,10 +8,11 @@ exports.getAllFood = async (req, res) => {
     const search = req.query.search || '';
     const category = req.query.category || '';
     const sortBy = req.query.sortBy || '';
+    const includeUnavailable = req.query.includeUnavailable === 'true';
     const skip = (page - 1) * limit;
 
     const queryCondition = {
-      isAvailable: true,
+      ...(includeUnavailable ? {} : { isAvailable: true }),
       name: { $regex: search.trim(), $options: 'i' },
     };
 

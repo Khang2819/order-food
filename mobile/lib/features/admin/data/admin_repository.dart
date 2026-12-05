@@ -5,6 +5,7 @@ import '../../food/models/food_model.dart';
 import '../../order/data/order_repository.dart';
 import '../../order/models/order_model.dart';
 import '../models/admin_stats_model.dart';
+import '../models/admin_user_model.dart';
 
 class AdminRepository {
   final ApiClient _apiClient;
@@ -145,7 +146,10 @@ class AdminRepository {
     try {
       final response = await _apiClient.dio.get(
         '/foods',
-        queryParameters: {'limit': 50},
+        queryParameters: {
+          'limit': 50,
+          'includeUnavailable': 'true',
+        },
       );
       if (response.statusCode == 200 && response.data['data'] is List) {
         return (response.data['data'] as List)
@@ -205,6 +209,30 @@ class AdminRepository {
       return e.response?.data?['message'] ?? 'Lỗi khi xóa món ăn';
     } catch (_) {
       return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  // ==================== QUẢN LÝ KHÁCH HÀNG ADMIN ====================
+
+  // GET /api/admin/users
+  Future<List<AdminUserModel>> fetchUsers() async {
+    try {
+      final response = await _apiClient.dio.get('/admin/users');
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        final List list = response.data['data'];
+        return list
+            .whereType<Map>()
+            .map((e) => AdminUserModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      throw Exception(
+        e.response?.data?['message']?.toString() ??
+            'Không thể tải danh sách khách hàng',
+      );
+    } catch (_) {
+      throw Exception('Lỗi kết nối khi tải danh sách khách hàng');
     }
   }
 }
