@@ -109,7 +109,6 @@ exports.getMe = async (req, res) => {
   }
 };
 
-// Cập nhật hồ sơ cá nhân (PUT /api/auth/profile)
 exports.updateProfile = async (req, res) => {
   try {
     const { name, phone, avatar } = req.body || {};
@@ -246,7 +245,6 @@ exports.addAddress = async (req, res) => {
   }
 };
 
-// Cập nhật địa chỉ trong sổ địa chỉ (PUT /api/auth/addresses/:addressId)
 exports.updateAddress = async (req, res) => {
   try {
     const { title, address, note, isDefault } = req.body;
@@ -328,6 +326,51 @@ exports.deleteAddress = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: e.message || 'Lỗi server khi xóa địa chỉ',
+    });
+  }
+};
+
+exports.toggleFavorite = async (req, res) => {
+  try {
+    const { foodId } = req.params;
+    const user = await User.findById(req.user.id);
+    const isExisted = user.favorites.some((id) => id.toString() === foodId);
+    if (isExisted) {
+      user.favorites.pull(foodId);
+    } else {
+      user.favorites.push(foodId);
+    }
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      isFavorite: !isExisted,
+      message: isExisted
+        ? 'Đã bỏ khỏi danh sách yêu thích'
+        : 'Đã thêm vào danh sách yêu thích',
+      data: user.favorites,
+    });
+  } catch (e) {
+    return res.status(500).json({
+      success: false,
+      message: e.message || 'Lỗi server khi ấn thích',
+    });
+  }
+};
+
+exports.getFavorites = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).populate('favorites');
+    return res.status(200).json({
+      success: true,
+      message: 'Lấy danh sách món yêu thích thành công',
+      total: user.favorites.length,
+      data: user.favorites,
+    });
+  } catch (e) {
+    return res.status(500).json({
+      success: false,
+      message: e.message || 'Lỗi server khi lấy danh sách yêu thích',
     });
   }
 };

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../cart/cubit/cart_cubit.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../models/food_model.dart';
 import 'widgets/food_option_selector.dart';
 
@@ -21,7 +22,6 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   late String _selectedSizeId;
   final Set<String> _selectedToppingIds = {};
   final TextEditingController _noteController = TextEditingController();
-  bool _isFavorite = false;
 
   @override
   void initState() {
@@ -265,13 +265,39 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         Positioned(
           top: 12,
           right: 12,
-          child: _buildCircleIconButton(
-            icon:
-                _isFavorite
+          child: Builder(
+            builder: (context) {
+              final isFav = context
+                  .watch<ProfileCubit>()
+                  .state
+                  .favoriteIds
+                  .contains(_food.id);
+              return _buildCircleIconButton(
+                icon: isFav
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
-            iconColor: _isFavorite ? Colors.red : AppColors.textMain,
-            onTap: () => setState(() => _isFavorite = !_isFavorite),
+                iconColor: isFav ? Colors.red : AppColors.textMain,
+                onTap: () async {
+                  final res = await context
+                      .read<ProfileCubit>()
+                      .toggleFavorite(_food.id);
+                  if (!context.mounted) return;
+                  if (res != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          res
+                              ? 'Đã thêm vào danh sách yêu thích ❤️'
+                              : 'Đã bỏ khỏi danh sách yêu thích',
+                        ),
+                        duration: const Duration(seconds: 1),
+                        backgroundColor: AppColors.primaryRust,
+                      ),
+                    );
+                  }
+                },
+              );
+            },
           ),
         ),
         Positioned(

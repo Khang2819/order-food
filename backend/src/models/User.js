@@ -56,6 +56,12 @@ const userSchema = new mongoose.Schema(
       default: 'user',
     },
     addresses: [addressSchema],
+    favorites: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Food',
+      },
+    ],
   },
   { timestamps: true }
 );

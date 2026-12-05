@@ -29,4 +29,11 @@ router.put(
   authController.updateProfile
 );
 
+router.post(
+  '/favorites/:foodId',
+  authMiddleware,
+  authController.toggleFavorite
+);
+router.get('/favorites', authMiddleware, authController.getFavorites);
+
 module.exports = router;

@@ -5,7 +5,9 @@ import '../../auth/cubit/auth_cubit.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../cart/cubit/cart_cubit.dart';
 import '../../cart/presentation/cart_screen.dart';
+import '../../cart/presentation/widgets/cart_dialogs.dart';
 import '../../main_shell/presentation/main_shell_screen.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/food_cubit.dart';
 import '../cubit/food_state.dart';
 import 'all_foods_screen.dart';
@@ -81,11 +83,24 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Header (Logo, Địa chỉ, Giỏ hàng)
-                HomeHeader(
-                  address: '123 Nguyễn Huệ, Q.1',
-                  cartCount: context.watch<CartCubit>().state.totalItemCount,
-                  onNotificationTap: () {},
-                  onProfileTap: () {
+                Builder(
+                  builder: (context) {
+                    final addresses =
+                        context.watch<ProfileCubit>().state.addresses;
+                    final displayAddress = addresses.isNotEmpty
+                        ? addresses
+                              .firstWhere(
+                                (a) => a.isDefault,
+                                orElse: () => addresses.first,
+                              )
+                              .address
+                        : 'Chưa có địa chỉ giao hàng';
+
+                    return HomeHeader(
+                      address: displayAddress,
+                      cartCount: context.watch<CartCubit>().state.totalItemCount,
+                      onNotificationTap: () {},
+                      onProfileTap: () {
                     showDialog(
                       context: context,
                       builder: (ctx) => AlertDialog(
@@ -123,7 +138,8 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                       ),
                     );
                   },
-                  onAddressTap: () {},
+                  onAddressTap: () =>
+                      CartDialogs.showAddressPickerSheet(context),
                   onCartTap: () {
                     final shell = MainShellScreen.of(context);
                     if (shell != null) {
@@ -134,6 +150,8 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
                         MaterialPageRoute(builder: (_) => const CartScreen()),
                       );
                     }
+                  },
+                );
                   },
                 ),
                 const SizedBox(height: 16),

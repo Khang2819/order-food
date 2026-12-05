@@ -6,6 +6,7 @@ class ProfileState {
   final String email;
   final String avatar;
   final List<DeliveryAddressModel> addresses;
+  final List<String> favoriteIds;
   final bool isLoading;
   final bool isUpdating;
   final String? errorMessage;
@@ -16,6 +17,7 @@ class ProfileState {
     this.email = 'khang.nguyen@vietnam.vn',
     this.avatar = '',
     this.addresses = const [],
+    this.favoriteIds = const [],
     this.isLoading = false,
     this.isUpdating = false,
     this.errorMessage,
@@ -27,6 +29,7 @@ class ProfileState {
     String? email,
     String? avatar,
     List<DeliveryAddressModel>? addresses,
+    List<String>? favoriteIds,
     bool? isLoading,
     bool? isUpdating,
     String? errorMessage,
@@ -37,6 +40,7 @@ class ProfileState {
       email: email ?? this.email,
       avatar: avatar ?? this.avatar,
       addresses: addresses ?? this.addresses,
+      favoriteIds: favoriteIds ?? this.favoriteIds,
       isLoading: isLoading ?? this.isLoading,
       isUpdating: isUpdating ?? this.isUpdating,
       errorMessage: errorMessage,

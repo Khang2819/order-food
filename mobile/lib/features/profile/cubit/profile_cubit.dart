@@ -22,6 +22,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           email: result.email,
           avatar: result.avatar,
           addresses: result.addresses,
+          favoriteIds: result.favoriteIds,
           isLoading: false,
         ),
       );
@@ -117,5 +118,19 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
     emit(state.copyWith(isUpdating: false));
     return errorMsg;
+  }
+
+  Future<bool?> toggleFavorite(String foodId) async {
+    final isFavorite = await _profileRepository.toggleFavorite(foodId);
+    if (isFavorite == null) return null;
+
+    final updated = List<String>.from(state.favoriteIds);
+    if (isFavorite) {
+      if (!updated.contains(foodId)) updated.add(foodId);
+    } else {
+      updated.remove(foodId);
+    }
+    emit(state.copyWith(favoriteIds: updated));
+    return isFavorite;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../food/models/food_model.dart';
 import '../models/delivery_address_model.dart';
 
 class ProfileDataResult {
@@ -9,6 +10,7 @@ class ProfileDataResult {
   final String email;
   final String avatar;
   final List<DeliveryAddressModel> addresses;
+  final List<String> favoriteIds;
 
   const ProfileDataResult({
     required this.name,
@@ -16,6 +18,7 @@ class ProfileDataResult {
     required this.email,
     this.avatar = '',
     this.addresses = const [],
+    this.favoriteIds = const [],
   });
 }
 
@@ -23,7 +26,7 @@ class ProfileRepository {
   final ApiClient _apiClient;
 
   ProfileRepository({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient();
+    : _apiClient = apiClient ?? ApiClient();
 
   static const List<DeliveryAddressModel> _fallbackAddresses = [
     DeliveryAddressModel(
@@ -42,15 +45,24 @@ class ProfileRepository {
     ),
   ];
 
-  // Lấy thông tin hồ sơ & sổ địa chỉ từ GET /api/auth/me
   Future<ProfileDataResult> fetchMe() async {
     try {
       final response = await _apiClient.dio.get('/auth/me');
       if (response.statusCode == 200 && response.data['data'] != null) {
         final data = response.data['data'] as Map<String, dynamic>;
         final rawAddresses = (data['addresses'] as List?) ?? [];
-        final parsedAddresses = rawAddresses
-            .map((e) => DeliveryAddressModel.fromJson(e as Map<String, dynamic>))
+        final parsedAddresses =
+            rawAddresses
+                .map(
+                  (e) =>
+                      DeliveryAddressModel.fromJson(e as Map<String, dynamic>),
+                )
+                .toList();
+
+        final rawFavorites = (data['favorites'] as List?) ?? [];
+        final parsedFavorites = rawFavorites
+            .map((e) => e is Map ? (e['_id'] ?? e['id'] ?? '').toString() : e.toString())
+            .where((id) => id.isNotEmpty)
             .toList();
 
         return ProfileDataResult(
@@ -59,6 +71,7 @@ class ProfileRepository {
           email: data['email'] ?? '',
           avatar: data['avatar'] ?? '',
           addresses: parsedAddresses,
+          favoriteIds: parsedFavorites,
         );
       }
     } catch (_) {
@@ -67,9 +80,10 @@ class ProfileRepository {
 
     final savedName = await TokenStorage.getUserName();
     return ProfileDataResult(
-      name: (savedName != null && savedName.isNotEmpty)
-          ? savedName
-          : 'Nguyễn Văn Khang',
+      name:
+          (savedName != null && savedName.isNotEmpty)
+              ? savedName
+              : 'Nguyễn Văn Khang',
       phone: '0901 234 567',
       email: 'khang.nguyen@vietnam.vn',
       avatar: '',
@@ -95,10 +109,7 @@ class ProfileRepository {
     }
 
     final formData = FormData.fromMap(formMap);
-    final response = await _apiClient.dio.put(
-      '/auth/profile',
-      data: formData,
-    );
+    final response = await _apiClient.dio.put('/auth/profile', data: formData);
 
     if (response.statusCode == 200 && response.data['data'] != null) {
       final data = response.data['data'] as Map<String, dynamic>;
@@ -108,9 +119,13 @@ class ProfileRepository {
         phone: data['phone'] ?? '',
         email: data['email'] ?? '',
         avatar: data['avatar'] ?? '',
-        addresses: rawAddresses
-            .map((e) => DeliveryAddressModel.fromJson(e as Map<String, dynamic>))
-            .toList(),
+        addresses:
+            rawAddresses
+                .map(
+                  (e) =>
+                      DeliveryAddressModel.fromJson(e as Map<String, dynamic>),
+                )
+                .toList(),
       );
     }
     return null;
@@ -156,10 +171,7 @@ class ProfileRepository {
     try {
       final response = await _apiClient.dio.put(
         '/auth/change-password',
-        data: {
-          'currentPassword': currentPassword,
-          'newPassword': newPassword,
-        },
+        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
       );
       if (response.statusCode == 200) {
         return null;
@@ -169,6 +181,34 @@ class ProfileRepository {
       return e.response?.data?['message'] ?? 'Mật khẩu hiện tại không đúng';
     } catch (_) {
       return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<bool?> toggleFavorite(String foodId) async {
+    try {
+      final response = await _apiClient.dio.post('/auth/favorites/$foodId');
+      if (response.statusCode == 200) {
+        return response.data['isFavorite'] as bool?;
+      }
+      return null;
+    } on DioException catch (_) {
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<FoodModel>> getFavorites() async {
+    try {
+      final response = await _apiClient.dio.get('/auth/favorites');
+      if (response.statusCode == 200 && response.data['data'] is List) {
+        return (response.data['data'] as List)
+            .map((e) => FoodModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
     }
   }
 }
