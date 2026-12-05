@@ -35,4 +35,26 @@ class AdminVouchersCubit extends Cubit<AdminVouchersState> {
     emit(AdminVouchersLoaded(vouchers: prevVouchers, isSubmitting: false));
     return errorMsg;
   }
+
+  Future<String?> toggleVoucherActive(Map<String, dynamic> voucher) async {
+    final id = (voucher['_id'] ?? voucher['id'] ?? '').toString();
+    if (id.isEmpty) return 'Không tìm thấy mã giảm giá';
+    final currentActive = voucher['isActive'] != false;
+    final err = await _adminRepository.updateVoucher(
+      id,
+      {'isActive': !currentActive},
+    );
+    if (err == null) {
+      await loadVouchers();
+    }
+    return err;
+  }
+
+  Future<String?> deleteVoucher(String voucherId) async {
+    final err = await _adminRepository.deleteVoucher(voucherId);
+    if (err == null) {
+      await loadVouchers();
+    }
+    return err;
+  }
 }

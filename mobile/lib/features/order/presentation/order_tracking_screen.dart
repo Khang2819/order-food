@@ -4,6 +4,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../review/presentation/widgets/order_review_bottom_sheet.dart';
 import '../cubit/order_tracking_cubit.dart';
+import 'payment_qr_screen.dart';
 import '../cubit/order_tracking_state.dart';
 import '../models/order_model.dart';
 import 'widgets/order_status_stepper.dart';
@@ -119,6 +120,41 @@ class _OrderTrackingView extends StatelessWidget {
                 const SizedBox(height: 14),
                 _buildSummaryCard(),
                 const SizedBox(height: 20),
+                if (!order.isPaid &&
+                    order.paymentMethod != 'cash' &&
+                    order.status != 'cancelled') ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF16A34A),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final paid = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PaymentQrScreen(order: order),
+                          ),
+                        );
+                        if (paid == true && context.mounted) {
+                          Navigator.pop(context, true);
+                        }
+                      },
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                      label: const Text(
+                        'Thanh toán VietQR ngay',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (order.status == 'completed')
                   SizedBox(
                     width: double.infinity,

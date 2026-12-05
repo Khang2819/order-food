@@ -47,7 +47,7 @@ exports.createOrder = async (req, res) => {
       voucherCode: normalizedVoucherCode,
       totalAmount,
       paymentMethod: paymentMethod || 'cash',
-      paymentStatus: paymentMethod === 'cash' ? 'pending' : 'paid',
+      paymentStatus: 'pending',
       status: 'pending',
     });
 
@@ -226,6 +226,45 @@ exports.hideOrderFromHistory = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: e.message || 'Lỗi server khi xóa lịch sử đơn hàng',
+    });
+  }
+};
+
+exports.confirmPayment = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy đơn hàng',
+      });
+    }
+
+    if (order.user.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền xác nhận thanh toán đơn hàng này',
+      });
+    }
+
+    order.paymentStatus = 'paid';
+    await order.save();
+
+    const populatedOrder = await Order.findById(order._id).populate(
+      'user',
+      'name phone email'
+    );
+    emitOrderUpdated(populatedOrder || order);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Xác nhận thanh toán thành công',
+      data: populatedOrder || order,
+    });
+  } catch (e) {
+    return res.status(500).json({
+      success: false,
+      message: e.message || 'Lỗi server khi xác nhận thanh toán',
     });
   }
 };

@@ -4,11 +4,13 @@ import '../../../../core/constants/app_colors.dart';
 class MainBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final int orderBadgeCount;
 
   const MainBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.orderBadgeCount = 0,
   });
 
   @override
@@ -37,6 +39,7 @@ class MainBottomNavBar extends StatelessWidget {
                 icon: Icons.receipt_long_outlined,
                 activeIcon: Icons.receipt_long,
                 label: 'Đơn hàng',
+                badgeCount: orderBadgeCount,
               ),
               _buildNavItem(
                 index: 2,
@@ -62,6 +65,7 @@ class MainBottomNavBar extends StatelessWidget {
     required IconData icon,
     required IconData activeIcon,
     required String label,
+    int badgeCount = 0,
   }) {
     final isSelected = index == currentIndex;
     final color = isSelected ? AppColors.primaryRust : AppColors.textSub;
@@ -74,10 +78,38 @@ class MainBottomNavBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              color: color,
-              size: 22,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  isSelected ? activeIcon : icon,
+                  color: color,
+                  size: 22,
+                ),
+                if (badgeCount > 0)
+                  Positioned(
+                    right: -7,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4.5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDC2626),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        badgeCount > 9 ? '9+' : '$badgeCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 3),
             Text(

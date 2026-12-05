@@ -86,6 +86,8 @@ class _AdminVouchersView extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final v = state.vouchers[index];
+                  final voucherId = (v['_id'] ?? v['id'] ?? '').toString();
+                  final isActive = v['isActive'] != false;
                   final discountVal = (v['discountValue'] ?? 0).toDouble();
                   final isPercent = v['discountType'] == 'percent';
                   return Container(
@@ -101,12 +103,18 @@ class _AdminVouchersView extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color:
+                                isActive
+                                    ? AppColors.primaryLight
+                                    : const Color(0xFFF3F4F6),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.confirmation_number_rounded,
-                            color: AppColors.primaryRust,
+                            color:
+                                isActive
+                                    ? AppColors.primaryRust
+                                    : AppColors.textHint,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -116,10 +124,13 @@ class _AdminVouchersView extends StatelessWidget {
                             children: [
                               Text(
                                 v['code'] ?? '',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.primaryRust,
+                                  color:
+                                      isActive
+                                          ? AppColors.primaryRust
+                                          : AppColors.textHint,
                                 ),
                               ),
                               Text(
@@ -141,6 +152,79 @@ class _AdminVouchersView extends StatelessWidget {
                               ),
                             ],
                           ),
+                        ),
+                        Switch.adaptive(
+                          value: isActive,
+                          activeColor: AppColors.primaryRust,
+                          onChanged: (_) async {
+                            final err = await context
+                                .read<AdminVouchersCubit>()
+                                .toggleVoucherActive(v);
+                            if (err != null && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(err),
+                                  backgroundColor: const Color(0xFFDC2626),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: Color(0xFFDC2626),
+                            size: 20,
+                          ),
+                          onPressed: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                title: const Text(
+                                  'Xóa mã giảm giá',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                content: Text(
+                                  'Bạn có chắc muốn xóa mã "${v['code']}" không?',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: const Text(
+                                      'Hủy',
+                                      style: TextStyle(color: AppColors.textSub),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: const Text(
+                                      'Xóa',
+                                      style: TextStyle(
+                                        color: Color(0xFFDC2626),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true && context.mounted) {
+                              final err = await context
+                                  .read<AdminVouchersCubit>()
+                                  .deleteVoucher(voucherId);
+                              if (err != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(err),
+                                    backgroundColor: const Color(0xFFDC2626),
+                                  ),
+                                );
+                              }
+                            }
+                          },
                         ),
                       ],
                     ),

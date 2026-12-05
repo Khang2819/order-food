@@ -4,6 +4,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/app_brand_logo.dart';
 import '../../main_shell/presentation/main_shell_screen.dart';
+import '../../order/presentation/payment_qr_screen.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
@@ -348,7 +349,7 @@ class CartScreen extends StatelessWidget {
                                   CartDialogs.showAddressPickerSheet(context);
                                   return;
                                 }
-                                final ok = await context
+                                final createdOrder = await context
                                     .read<CartCubit>()
                                     .placeOrder(
                                       address: state.deliveryAddress,
@@ -357,14 +358,29 @@ class CartScreen extends StatelessWidget {
                                       paymentMethod: state.paymentMethod,
                                     );
                                 if (!context.mounted) return;
-                                if (ok) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Đặt đơn hàng thành công!'),
-                                      backgroundColor: Color(0xFF16A34A),
-                                    ),
-                                  );
-                                  MainShellScreen.of(context)?.switchTab(1);
+                                if (createdOrder != null) {
+                                  if (createdOrder.paymentMethod != 'cash') {
+                                    await Navigator.push<bool>(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => PaymentQrScreen(
+                                          order: createdOrder,
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Đặt đơn hàng thành công!',
+                                        ),
+                                        backgroundColor: Color(0xFF16A34A),
+                                      ),
+                                    );
+                                  }
+                                  if (context.mounted) {
+                                    MainShellScreen.of(context)?.switchTab(1);
+                                  }
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(

@@ -101,10 +101,25 @@ class OrderRepository {
     }
   }
 
-  Future<bool> createOrder(Map<String, dynamic> orderData) async {
+  Future<OrderModel?> createOrder(Map<String, dynamic> orderData) async {
     try {
       final response = await _apiClient.dio.post('/orders', data: orderData);
-      return response.statusCode == 201;
+      if (response.statusCode == 201 && response.data['data'] is Map) {
+        return OrderModel.fromJson(
+          Map<String, dynamic>.from(response.data['data']),
+        );
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> confirmPayment(String orderId) async {
+    try {
+      final response =
+          await _apiClient.dio.put('/orders/$orderId/confirm-payment');
+      return response.statusCode == 200 && response.data['success'] == true;
     } catch (_) {
       return false;
     }

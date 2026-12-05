@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../cubit/admin_foods_cubit.dart';
 import '../cubit/admin_foods_state.dart';
+import 'admin_categories_screen.dart';
 import 'widgets/admin_food_form_sheet.dart';
 import 'widgets/admin_food_manage_card.dart';
 
@@ -37,6 +38,21 @@ class _AdminFoodsView extends StatelessWidget {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Quản lý danh mục',
+            icon: const Icon(Icons.category_outlined, color: AppColors.textMain),
+            onPressed: () async {
+              await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AdminCategoriesScreen(),
+                ),
+              );
+              if (context.mounted) {
+                context.read<AdminFoodsCubit>().loadFoodsAndCategories();
+              }
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.textMain),
             onPressed: () =>

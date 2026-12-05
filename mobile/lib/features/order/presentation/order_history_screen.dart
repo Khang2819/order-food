@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_brand_logo.dart';
+import '../../cart/cubit/cart_cubit.dart';
+import '../../food/models/food_model.dart';
+import '../../main_shell/presentation/main_shell_screen.dart';
 import '../../review/presentation/widgets/order_review_bottom_sheet.dart';
 import '../cubit/order_list_cubit.dart';
 import '../cubit/order_list_state.dart';
@@ -196,14 +199,50 @@ class _OrderHistoryView extends StatelessWidget {
                             }
                           },
                           onReorderTap: () {
+                            final cartCubit = context.read<CartCubit>();
+                            for (final item in order.items) {
+                              if (item.foodId.isEmpty) continue;
+                              final food = FoodModel(
+                                id: item.foodId,
+                                name: item.name,
+                                restaurantName: order.restaurantName,
+                                price: item.price,
+                                imageUrl: item.image,
+                              );
+                              final size =
+                                  item.sizeName.isNotEmpty
+                                      ? FoodOption(
+                                        id: item.sizeName,
+                                        name: item.sizeName,
+                                        price: item.sizePrice,
+                                      )
+                                      : null;
+                              final toppings =
+                                  item.toppings
+                                      .map(
+                                        (t) => FoodOption(
+                                          id: t,
+                                          name: t,
+                                          price: 0,
+                                        ),
+                                      )
+                                      .toList();
+                              cartCubit.addItem(
+                                food: food,
+                                size: size,
+                                toppings: toppings,
+                                quantity: item.quantity,
+                              );
+                            }
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Đã thêm món từ ${order.restaurantName} vào giỏ hàng!',
+                                  'Đã thêm ${order.items.length} món từ đơn cũ vào giỏ hàng!',
                                 ),
                                 backgroundColor: AppColors.primaryRust,
                               ),
                             );
+                            MainShellScreen.of(context)?.switchTab(2);
                           },
                           onReviewTap: () {
                             OrderReviewBottomSheet.show(context, order);

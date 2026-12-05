@@ -94,6 +94,74 @@ class AdminRepository {
     }
   }
 
+  Future<String?> updateVoucher(
+    String voucherId,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final response =
+          await _apiClient.dio.put('/vouchers/$voucherId', data: payload);
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể cập nhật mã giảm giá';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi cập nhật mã giảm giá';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> deleteVoucher(String voucherId) async {
+    try {
+      final response = await _apiClient.dio.delete('/vouchers/$voucherId');
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể xóa mã giảm giá';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi xóa mã giảm giá';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> createCategory(Map<String, dynamic> payload) async {
+    try {
+      final response = await _apiClient.dio.post('/categories', data: payload);
+      if (response.statusCode == 201 || response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể tạo danh mục';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi tạo danh mục';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> updateCategory(
+    String categoryId,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final response =
+          await _apiClient.dio.put('/categories/$categoryId', data: payload);
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể cập nhật danh mục';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi cập nhật danh mục';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
+  Future<String?> deleteCategory(String categoryId) async {
+    try {
+      final response = await _apiClient.dio.delete('/categories/$categoryId');
+      if (response.statusCode == 200) return null;
+      return response.data['message'] ?? 'Không thể xóa danh mục';
+    } on DioException catch (e) {
+      return e.response?.data?['message'] ?? 'Lỗi khi xóa danh mục';
+    } catch (_) {
+      return 'Lỗi kết nối, vui lòng thử lại';
+    }
+  }
+
   // ==================== QUẢN LÝ ĐƠN HÀNG ADMIN ====================
 
   // GET /api/admin/orders

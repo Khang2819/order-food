@@ -71,6 +71,7 @@ class OrderModel {
   final double discountAmount;
   final double totalAmount;
   final String paymentMethod; // 'momo', 'cash', 'zalopay', 'banking'
+  final String paymentStatus; // 'pending', 'paid'
   final DateTime createdAt;
 
   const OrderModel({
@@ -91,8 +92,11 @@ class OrderModel {
     this.discountAmount = 0,
     required this.totalAmount,
     this.paymentMethod = 'momo',
+    this.paymentStatus = 'pending',
     required this.createdAt,
   });
+
+  bool get isPaid => paymentStatus.toLowerCase() == 'paid';
 
   String get formattedDate => DateFormatter.formatOrderDateTime(createdAt);
 
@@ -173,6 +177,7 @@ class OrderModel {
       discountAmount: (json['discountAmount'] ?? 0).toDouble(),
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
       paymentMethod: json['paymentMethod'] ?? 'cash',
+      paymentStatus: (json['paymentStatus'] ?? 'pending').toString(),
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),

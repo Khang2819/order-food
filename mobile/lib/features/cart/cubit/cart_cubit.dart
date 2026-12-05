@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/api_client.dart';
 import '../../food/models/food_model.dart';
 import '../../order/data/order_repository.dart';
+import '../../order/models/order_model.dart';
 import '../models/cart_item_model.dart';
 import '../models/voucher_model.dart';
 import 'cart_state.dart';
@@ -150,13 +151,13 @@ class CartCubit extends Cubit<CartState> {
   }
 
   // Đặt đơn hàng thật qua POST /api/orders
-  Future<bool> placeOrder({
+  Future<OrderModel?> placeOrder({
     required String address,
     String addressTag = 'Nhà riêng',
     String addressNote = '',
     String paymentMethod = 'momo',
   }) async {
-    if (state.items.isEmpty) return false;
+    if (state.items.isEmpty) return null;
     emit(state.copyWith(isPlacingOrder: true));
 
     final String apiPaymentMethod;
@@ -204,13 +205,13 @@ class CartCubit extends Cubit<CartState> {
       'paymentMethod': apiPaymentMethod,
     };
 
-    final success = await _orderRepository.createOrder(payload);
-    if (success) {
+    final createdOrder = await _orderRepository.createOrder(payload);
+    if (createdOrder != null) {
       emit(const CartState()); // Xóa sạch giỏ hàng sau khi đặt thành công
     } else {
       emit(state.copyWith(isPlacingOrder: false));
     }
-    return success;
+    return createdOrder;
   }
 
   bool _isSameToppings(List<FoodOption> a, List<FoodOption> b) {
